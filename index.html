@@ -398,6 +398,7 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 .mb-kpis{margin-bottom:0}
 .mb-nieuw{display:grid;gap:6px;justify-items:start;border:1px dashed var(--gold,var(--accent));border-radius:10px;padding:10px 12px;background:var(--surface)}
 .mb-step{border-color:var(--gold,var(--accent))}.mb-step .fgrid{grid-template-columns:minmax(0,1fr)}.mb-of{margin:6px 0 0}
+.mb-prev{display:grid;gap:8px}.mb-prev .toolbar{margin:0}.mb-pdf{width:100%;height:min(78vh,900px);border:1px solid var(--line);border-radius:10px;background:#fff}
 .mb-step .mb-radio{display:flex!important;gap:8px;align-items:flex-start;font-size:14px;margin:2px 0;font-weight:400;color:var(--ink)}.mb-step .mb-radio input{margin-top:3px;flex:none;width:auto}
 @media (max-width:560px){.mb-regel{grid-template-columns:1fr 60px 100px auto}.mb-inv a{grid-template-columns:1fr auto auto}.mb-inv .dt{display:none}}
 /* ---- huisstijl & login ---- */
@@ -981,13 +982,13 @@ function openSend(o){
   S.send={o,ci:Math.max(0,cs.findIndex(c=>c.email))};
   drawSend();$('#sendBg').hidden=false;$('#sendModal').hidden=false;
 }
-function closeSend(){S.send=null;S.mbSend=null;$('#sendBg').hidden=true;$('#sendModal').hidden=true}
+function closeSend(){S.send=null;S.mbSend=null;if(S.mbPdf?.url)URL.revokeObjectURL(S.mbPdf.url);S.mbPdf=null;$('#sendBg').hidden=true;$('#sendModal').hidden=true}
 function drawSend(){
   const {o,ci}=S.send;const r=relById(o.relId)||{name:'Klant'};const cs=contactList(r);const c=cs[ci];
   const subject=`Offerte ${o.number||''} – ${o.title||o.type} – ${brandName()}`.replace(/\s+/g,' ');
   const sent=o.status!=='concept';
   $('#sendModal').innerHTML=`<div class="dr-h"><h2>${sent?'Offerte':'Offerte versturen'} · ${esc(r.name)}</h2><button class="btn small" data-act="closeSend">Sluiten</button></div>
-  <div class="m-b"><div>${paperHtml(o,r,c)}</div>
+  <div class="m-b"><div id="ofPreview">${mbPreviewHtml(o)}${S.mbPdf&&S.mbPdf.offerId===o.id&&(S.mbPdfView||'mb')==='mb'?'':paperHtml(o,r,c)}</div>
   <div class="steps">${mbSendStep(o,r,c)}
     <div class="step"><h4>Download de offerte als PDF</h4><div class="row"><button class="btn primary" data-act="pdf" ${S.dl&&window.jspdf?'':'disabled'}>Download PDF</button>${S.dl&&window.jspdf?'':'<span class="note">PDF downloaden kan hier niet.</span>'}</div></div>
     <div class="step"><h4>Mail hem naar de klant</h4>
@@ -2406,31 +2407,52 @@ function mbOfferRegels(o){const t=o.title||o.type||'Dienst',l=[];
 function mbSendStep(o,r,c){
   if(!mbOn())return '';
   const est=(S.mbF?.offertes||[]).find(x=>x.id===o.mbEstimateId);
-  if(o.mbEstimateId)return `<div class="step mb-step" id="mbSendStep"><h4>In Moneybird</h4><p class="note">Deze offerte staat in Moneybird${o.mbNr?' als '+esc(o.mbNr):''}${est?' · status: <b>'+esc(MB_EST[est.st]||est.st)+'</b>':''}. ${o.status==='concept'?'Verstuur hem vanuit Moneybird; daarna gaat hij hier vanzelf naar Open.':'Als de klant hem in Moneybird accepteert of afwijst, wordt dat hier vanzelf bijgewerkt.'}</p>
-    <div class="row"><a class="btn" href="${esc(o.mbWeb)}" target="_blank" rel="noopener">Open in Moneybird</a></div></div>`;
+  if(o.mbEstimateId&&o.status!=='concept')return `<div class="step mb-step" id="mbSendStep"><h4>In Moneybird</h4><p class="note">Deze offerte staat in Moneybird${o.mbNr?' als '+esc(o.mbNr):''}${est?' · status: <b>'+esc(MB_EST[est.st]||est.st)+'</b>':''}. Als de klant hem in Moneybird accepteert of afwijst, wordt dat hier vanzelf bijgewerkt.</p>
+    <div class="row"><button class="btn" data-act="mbVoorbeeld">${S.mbBusy==='pdf'?'Voorbeeld laden…':'Bekijk zoals de klant hem kreeg'}</button><a class="btn link" href="${esc(o.mbWeb)}" target="_blank" rel="noopener">Open in Moneybird</a></div></div>`;
   if(o.status!=='concept'||!S.canWrite)return '';
   if(!S.mb.scope_v)return `<div class="step mb-step" id="mbSendStep"><h4>Versturen via Moneybird</h4><p class="note">Wil je offertes met je eigen Moneybird-template versturen? Koppel Moneybird dan opnieuw bij Instellingen → Koppelingen.</p></div>`;
-  mbLaadStijlen();const f=S.mbSend||(S.mbSend={stijl:'',verstuur:!!c?.email});
+  mbLaadStijlen();const f=S.mbSend||(S.mbSend={stijl:o.mbStijl||''});const busy=S.mbBusy;
+  const toon=S.mbPdf?.offerId===o.id;
   return `<div class="step mb-step" id="mbSendStep"><h4>Versturen via Moneybird <span class="pill st-klant">aanbevolen</span></h4>
-    <p class="note">De offerte krijgt de opmaak van je Moneybird-template. De klant kan hem online bekijken en accepteren, en dat zie je hier vanzelf terug.</p>
+    <p class="note">De offerte krijgt de opmaak van je Moneybird-template. Bekijk eerst het voorbeeld; de klant kan hem daarna online bekijken en accepteren, en dat zie je hier vanzelf terug.</p>
     <div class="fgrid">${mbStijlSelect('mbSendStijl',f.stijl).replace('data-mbk="stijl"','data-mbs="stijl"')}</div>
-    <label class="mb-radio"><input type="radio" name="mbSendWijze" data-mbs="verstuur" value="1" ${f.verstuur?'checked':''} ${c?.email?'':'disabled'}> Direct mailen naar ${c?.email?esc(c.email):'de klant (voeg eerst een e-mailadres toe)'}</label>
-    <label class="mb-radio"><input type="radio" name="mbSendWijze" data-mbs="verstuur" value="" ${f.verstuur?'':'checked'}> Als concept in Moneybird zetten, ik verstuur hem daar zelf</label>
-    <div class="row"><button class="btn primary" data-act="mbOfferteMaak" ${S.mbBusy?'disabled':''}>${S.mbBusy==='offerte'?'Bezig…':'Maak offerte in Moneybird'}</button></div>
+    <div class="row"><button class="btn ${toon?'':'primary'}" data-act="mbVoorbeeld" ${busy?'disabled':''}>${busy==='pdf'?'Voorbeeld maken…':toon?'Voorbeeld vernieuwen':'Bekijk voorbeeld'}</button>
+      <button class="btn ${toon?'primary':''}" data-act="mbOfferteVerstuur" ${busy||!c?.email?'disabled':''}>${busy==='offerte'?'Versturen…':'Verstuur via Moneybird'}</button></div>
+    <p class="note">${c?.email?'Wordt gemaild naar <b>'+esc(c.email)+'</b>.':'Voeg eerst een contactpersoon met e-mailadres toe.'} ${o.mbEstimateId?`Staat al als concept in Moneybird · <a href="${esc(o.mbWeb)}" target="_blank" rel="noopener">openen</a>`:`<button class="btn link small" data-act="mbOfferteConcept" ${busy?'disabled':''}>Alleen als concept in Moneybird zetten</button>`}</p>
     <p class="note mb-of">Of verstuur hem zelf met de opmaak van het CRM:</p></div>`;
 }
-function mbRedrawSend(){const el=$('#mbSendStep');if(!el||!S.send)return;const {o,ci}=S.send;const oo=S.offers.find(x=>x.id===o.id)||o;const r=relById(oo.relId)||{};
-  const h=mbSendStep(oo,r,contactList(r)[ci]);if(!h){el.remove();return}const t=document.createElement('div');t.innerHTML=h;el.replaceWith(t.firstElementChild)}
-async function mbOfferteMaak(){if(!S.send)return;const {o,ci}=S.send;const r=relById(o.relId);if(!r)return;const c=contactList(r)[ci];const f=S.mbSend||{};
-  if(f.verstuur&&!c?.email){toast('Deze contactpersoon heeft geen e-mailadres');return}
+function mbPreviewHtml(o){if(!(S.mbPdf&&S.mbPdf.offerId===o.id))return '';const v=S.mbPdfView||'mb';
+  return `<div class="mb-prev"><div class="toolbar"><button class="chip" data-mbview="mb" aria-pressed="${v==='mb'}">Voorbeeld uit Moneybird</button><button class="chip" data-mbview="crm" aria-pressed="${v==='crm'}">CRM-opmaak</button>
+    ${v==='mb'?`<a class="btn link small" href="${S.mbPdf.url}" target="_blank" rel="noopener">Open groot</a>`:''}</div>
+    ${v==='mb'?`<iframe class="mb-pdf" src="${S.mbPdf.url}#view=FitH" title="Voorbeeld van de offerte in je Moneybird-template"></iframe>`:''}</div>`}
+function mbRedrawSend(){if(!S.send)return;const {o,ci}=S.send;const oo={...o,...(S.offers.find(x=>x.id===o.id)||{})};S.send.o=oo;const r=relById(oo.relId)||{};const c=contactList(r)[ci];
+  const el=$('#mbSendStep');if(el){const h=mbSendStep(oo,r,c);if(!h)el.remove();else{const t=document.createElement('div');t.innerHTML=h;el.replaceWith(t.firstElementChild)}}
+  const pv=$('#ofPreview');if(pv){const v=S.mbPdfView||'mb';pv.innerHTML=mbPreviewHtml(oo)+((!S.mbPdf||S.mbPdf.offerId!==oo.id||v==='crm')?paperHtml(oo,r,c):'')}}
+// zorgt dat de offerte als concept in Moneybird staat, met de gekozen template
+async function mbZorgConcept(){const {o,ci}=S.send;const r=relById(o.relId);const f=S.mbSend||{};
+  const cur={...o,...(S.offers.find(x=>x.id===o.id)||{})};
+  if(cur.mbEstimateId){
+    if((cur.mbStijl||'')!==(f.stijl||'')){await fnCall({actie:'mb_offerte_stijl',estimate_id:cur.mbEstimateId,document_style_id:f.stijl||''});
+      await S.db.doc('offertes/'+o.id).update({mbStijl:f.stijl||''});S.send.o={...cur,mbStijl:f.stijl||''}}
+    return cur.mbEstimateId}
+  const cid=r.mbContactId||await mbMaakContact(r.id,true);if(!cid)throw {message:'Kon de klant niet in Moneybird zetten'};
+  const res=await fnCall({actie:'mb_offerte',contact_id:cid,regels:mbOfferRegels(o),referentie:o.number||'',tekst:o.note||'',geldig_tot:o.validUntil||'',document_style_id:f.stijl||'',verstuur:false});
+  const upd={mbEstimateId:res.id,mbWeb:res.web,mbNr:res.nr||'',mbStijl:f.stijl||''};
+  await S.db.doc('offertes/'+o.id).update(upd);S.send.o={...cur,...upd};return res.id}
+async function mbVoorbeeld(){if(!S.send)return;S.mbBusy='pdf';mbRedrawSend();
+  try{const id=await mbZorgConcept();const res=await fnCall({actie:'mb_offerte_pdf',estimate_id:id});
+    const bytes=Uint8Array.from(atob(res.pdf),ch=>ch.charCodeAt(0));if(S.mbPdf?.url)URL.revokeObjectURL(S.mbPdf.url);
+    S.mbPdf={offerId:S.send.o.id,url:URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))};S.mbPdfView='mb'}
+  catch(e){toast(mbErr(e))}S.mbBusy=null;mbRedrawSend()}
+async function mbOfferteConcept(){if(!S.send)return;S.mbBusy='offerte';mbRedrawSend();
+  try{await mbZorgConcept();toast('Offerte staat als concept in Moneybird. Verstuur je hem daar, dan gaat hij hier vanzelf naar Open')}catch(e){toast(mbErr(e))}
+  S.mbBusy=null;mbRedrawSend()}
+async function mbOfferteVerstuur(){if(!S.send)return;const {o,ci}=S.send;const r=relById(o.relId);const c=contactList(r||{})[ci];
+  if(!c?.email){toast('Deze contactpersoon heeft geen e-mailadres');return}
   S.mbBusy='offerte';mbRedrawSend();
-  try{const cid=r.mbContactId||await mbMaakContact(r.id,true);if(!cid)throw {message:'Kon de klant niet in Moneybird zetten'};
-    const res=await fnCall({actie:'mb_offerte',contact_id:cid,regels:mbOfferRegels(o),referentie:o.number||'',tekst:o.note||'',geldig_tot:o.validUntil||'',document_style_id:f.stijl||'',verstuur:!!f.verstuur,email:c?.email||''});
-    await S.db.doc('offertes/'+o.id).update({mbEstimateId:res.id,mbWeb:res.web,mbNr:res.nr||''});
-    S.mbBusy=null;S.mbSend=null;
-    if(res.verstuurd){await markSent(true);toast(`Offerte verstuurd via Moneybird naar ${c.email}`)}
-    else{S.send.o={...o,mbEstimateId:res.id,mbWeb:res.web,mbNr:res.nr||''};mbRedrawSend();toast('Offerte staat als concept in Moneybird. Verstuur je hem daar, dan gaat hij hier vanzelf naar Open')}
-    mbSync(true)}
+  try{const id=await mbZorgConcept();const res=await fnCall({actie:'mb_offerte_verstuur',estimate_id:id,email:c.email});
+    if(res.nr)await S.db.doc('offertes/'+o.id).update({mbNr:res.nr}).catch(()=>{});
+    S.mbBusy=null;S.mbSend=null;await markSent(true);toast(`Offerte verstuurd via Moneybird naar ${c.email}`);mbSync(true)}
   catch(e){S.mbBusy=null;mbRedrawSend();toast(mbErr(e))}}
 // status uit Moneybird doorvoeren in de offertes van het CRM
 async function mbVerwerkOffertes(lijst){const byId={};lijst.forEach(e=>byId[e.id]=e);
@@ -2445,8 +2467,9 @@ async function mbVerwerkOffertes(lijst){const byId={};lijst.forEach(e=>byId[e.id
         if(autoOn('offerFollow'))autoTask(`off-${cur.id}`,{relId:cur.relId,title:`Offerte ${cur.number||''} nabellen`.replace(/\s+/g,' '),due:addDays(5),assignee:r?.owner||S.myId})}
     }catch(err){}}}
 document.addEventListener('change',e=>{const el=e.target;if(!el.matches('[data-mbs]'))return;S.mbSend=S.mbSend||{};
-  S.mbSend[el.dataset.mbs]=el.dataset.mbs==='verstuur'?!!el.value:el.value},true);
-MB_ACTS.mbOfferteMaak=mbOfferteMaak;
+  S.mbSend[el.dataset.mbs]=el.value;if(el.dataset.mbs==='stijl'&&S.send&&S.mbPdf?.offerId===S.send.o.id)mbVoorbeeld()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mbview]');if(!b)return;S.mbPdfView=b.dataset.mbview;mbRedrawSend()},true);
+Object.assign(MB_ACTS,{mbVoorbeeld,mbOfferteConcept,mbOfferteVerstuur});
 
 (async()=>{
   let caps;try{caps=await bootSaas()}catch(e){console.error(e);showLogin('email','Opstarten mislukt: '+(e?.message||e))}
