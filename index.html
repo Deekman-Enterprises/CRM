@@ -398,6 +398,7 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 .mb-regel{display:grid;grid-template-columns:minmax(0,1fr) 70px 120px auto;gap:6px;align-items:center}
 .mb-match{display:grid;gap:8px;margin-top:6px}
 .mb-kpis{margin-bottom:0}
+.lp-logo{background:#6C3BF4}.lp-sec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2)}.lp-regel{margin:0;font-size:14px}
 .mb-nieuw{display:grid;gap:6px;justify-items:start;border:1px dashed var(--gold,var(--accent));border-radius:10px;padding:10px 12px;background:var(--surface)}
 .mb-step{border-color:var(--gold,var(--accent))}.mb-step .fgrid{grid-template-columns:minmax(0,1fr)}.mb-of{margin:6px 0 0}
 .mb-prev{display:grid;gap:8px}.mb-prev .toolbar{margin:0}.mb-pdf{width:100%;height:min(78vh,900px);border:1px solid var(--line);border-radius:10px;background:#fff}
@@ -434,6 +435,9 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 .lg-form{display:grid;gap:12px}
 .lg-form .btn.gold{min-height:46px;font-size:16px}
 .lg-msg{margin:0;color:var(--bad);font-size:14px;min-height:1em}
+.lg-alt{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pw-wrap{position:relative;display:grid}.pw-wrap input{padding-right:72px}.pw-oog{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--muted);font:600 13px var(--f-body,inherit);padding:6px 8px;cursor:pointer;border-radius:6px}.pw-oog:hover{color:var(--ink)}
+.pw-modal{max-width:460px}
 .lg-foot{font-size:12px;color:var(--muted);margin:0;text-align:center}
 @media (prefers-reduced-motion:no-preference){.drawer{animation:slide .2s ease-out}@keyframes slide{from{transform:translateX(28px);opacity:.6}}.ecgwrap path.beat{stroke-dasharray:4000;animation:trace 1.6s ease-out}@keyframes trace{from{stroke-dashoffset:4000}to{stroke-dashoffset:0}}}
 </style>
@@ -448,7 +452,7 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
   <symbol id="i-offertes" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
   <symbol id="i-omzet" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
   <symbol id="i-puls-ai" viewBox="0 0 24 24"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 15c.3 1.6 1 2.4 2.5 2.6-1.5.3-2.2 1-2.5 2.6-.3-1.6-1-2.3-2.5-2.6 1.5-.2 2.2-1 2.5-2.6z"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3m-4 4 3 3m-5-1 2 2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
   <symbol id="i-beheer" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
@@ -505,7 +509,7 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 const STAGES=[{k:'lead',l:'Lead'},{k:'contact',l:'Contact gelegd'},{k:'offerte',l:'Offerte verstuurd'},{k:'klant',l:'Klant'},{k:'verloren',l:'Verloren'}];
 const OPEN=['lead','contact','offerte'];
 const WEIGHT={lead:.1,contact:.25,offerte:.5};
-const SOURCES=['Website','Doorverwijzing','LinkedIn','Netwerk / evenement','Social media','Koude acquisitie','Anders'];
+const SOURCES=['Website','Doorverwijzing','LinkedIn','Netwerk / evenement','Social media','Koude acquisitie','Leerpuls','Anders'];
 const LOST=['Te duur','Koos een concurrent','Geen budget of tijd','Geen reactie meer','Past niet bij ons aanbod','Anders'];
 const ACT_TYPES=[['gesprek','Gesprek'],['mail','E-mail'],['afspraak','Afspraak'],['notitie','Notitie']];
 const MONTHS=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
@@ -837,6 +841,7 @@ function drawDrawer(){
         <textarea class="sel w3" id="o_note" rows="2" placeholder="Toelichting voor de klant (optioneel): wat zit erin, planning, voorwaarden" aria-label="Toelichting"></textarea>
         <button type="button" class="btn small primary" data-act="addOffer">Offerte maken</button></div>`}
       <div id="ofBox" class="sec"></div></section>
+    <section class="sec lp-sec" id="lpSec" hidden></section>
     <section class="sec" id="mbSec" hidden></section>
     <section class="sec"><div class="sec-h"><h3>Contactmomenten</h3></div>
       ${ro?'':`<div class="addact"><select class="sel" id="a_type" aria-label="Soort">${ACT_TYPES.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><input class="sel" type="date" id="a_date" value="${todayISO()}" aria-label="Datum"><span></span><textarea class="sel" id="a_text" rows="2" placeholder="Wat is er besproken of afgesproken?" aria-label="Omschrijving"></textarea><button class="btn small" type="button" data-act="addAct">Contactmoment toevoegen</button></div>`}
@@ -890,7 +895,7 @@ function drawSubs(){
       ${S.canWrite&&o.status==='open'?`<button type="button" class="btn small good" data-offer="${o.id}" data-to="geaccepteerd">Geaccepteerd → klant</button><button type="button" class="btn small" data-offer="${o.id}" data-to="afgewezen">Afgewezen</button>`:''}</div></div>`}).join(''):'<p class="note">Geen offertes.</p>'}
   const tl=$('#tl');if(tl){const l=S.acts.filter(a=>a.relId===S.openId).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
     tl.innerHTML=l.length?`<ul class="timeline" style="margin-top:6px">${l.map(a=>`<li><span class="ty">${esc((ACT_TYPES.find(t=>t[0]===a.type)||[0,a.type])[1])}</span><div>${a.ai&&a.ai.niveau!=='normaal'?`<span class="pill st-${a.ai.niveau==='spoed'?'spoed':'hoog'}">AI: ${a.ai.niveau}</span> <span class="ai-note" style="display:inline">${esc(a.ai.reden)}</span>`:''}<div class="tx">${esc(a.text)}</div><div class="by">${fmtDate(a.date)} · ${esc(nameOf(a.author))}</div></div></li>`).join('')}</ul>`:'<p class="note">Nog geen contactmomenten vastgelegd.</p>'}
-  drawMb(1);
+  drawMb(1);drawLp();
 }
 function wireOwner(){
   const oi=$('#f_owner');if(!oi||!S.user)return;const list=$('#ownerList');
@@ -1738,7 +1743,7 @@ document.addEventListener('click',e=>{
   const am=t.closest('[data-aimail]');if(am){const [mi,ai]=am.dataset.aimail.split(':').map(Number);const x=S.chat[mi]?.acts?.[ai];if(x)openMail(x.relId,'vrij',null,{subject:x.subject,body:x.body});return}
   const da=t.closest('[data-dai]');if(da){drawerAI(da.dataset.dai);return}
   const a=t.closest('[data-act]');
-  if(a){const k=a.dataset.act;({new:()=>openDrawer(null),close:closeDrawer,save,addTask,addOffer,addAct,exportCsv,exportRel,loadExamples,clearExamples,closeSend,copyMail,markSent,pdf:offerPdf,resendOffer,aiScan,kpSave,kpCancel:()=>{S.kpLog=null;render()},...MB_ACTS,bSave:saveBrand,bReset:()=>{S.bd=null;applyBrand(S.brand);render()},logoWeg:()=>{S.bd.logo_url='';applyBrand(S.bd);render()},lidAdd,pbAdd,logout,dagstart:runDagstart,
+  if(a){const k=a.dataset.act;({new:()=>openDrawer(null),close:closeDrawer,save,addTask,addOffer,addAct,exportCsv,exportRel,loadExamples,clearExamples,closeSend,copyMail,markSent,pdf:offerPdf,resendOffer,aiScan,kpSave,kpCancel:()=>{S.kpLog=null;render()},...MB_ACTS,bSave:saveBrand,bReset:()=>{S.bd=null;applyBrand(S.brand);render()},logoWeg:()=>{S.bd.logo_url='';applyBrand(S.bd);render()},lidAdd,pbAdd,logout,pwOpen:openWachtwoord,pwSluit:sluitWachtwoord,dagstart:runDagstart,
     closeMail,mcAi,mcSend,mcCopy,mcLogged:()=>mcLog(''),drMail:()=>{const r=relById(S.openId);if(r)openMail(r.id,goalFor(r))},
     chatSend:()=>{const v=$('#chatIn')?.value;askAI(v)},chatStop:()=>S.chatCtl?.abort(),
     spoedGo:()=>{setTab('vandaag');$('#spoedPanel')?.scrollIntoView({behavior:'smooth',block:'start'})},
@@ -1979,39 +1984,93 @@ const makeDownloads=()=>({save:async({filename,data})=>{const blob=data instance
   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return {status:'saved'}}});
 
 /* ================= INLOGGEN ================= */
+// Stappen: email (code aanvragen) · code · wachtwoord · nieuw (wachtwoord instellen na code)
+const pwVeld=(id,label,ac)=>`<div class="f"><label for="${id}">${label}</label><div class="pw-wrap"><input id="${id}" type="password" autocomplete="${ac}" minlength="8" required><button type="button" class="pw-oog" data-lg="oog" data-for="${id}" aria-label="Wachtwoord tonen">Toon</button></div></div>`;
 function showLogin(step,msg){
   const b=LS.get('brand');applyBrand(b||BRAND_DEFAULT);
   const name=b?.naam||'CRM';const L=$('#login');L.hidden=false;$('#app').hidden=true;
   const head=b?.logo_url?`<img src="${esc(b.logo_url)}" alt="${esc(name)}" class="lg-logo ${b.logo_vlak?'vlak':''}">`:`<div class="lg-mono">${esc(initials(name))}</div>`;
-  const em=S.loginEmail||LS.get('email')||'';
-  L.innerHTML=`<div class="lg-card"><div class="lg-top">${head}<h1>${b?'Welkom terug bij '+esc(name):'Inloggen'}</h1><p>${step==='code'?`We hebben een inlogcode gestuurd naar <b>${esc(em)}</b>.`:'Log in met je e-mailadres. Je krijgt een code per mail, geen wachtwoord nodig.'}</p></div>
-    <form id="lgForm" class="lg-form" novalidate>${step==='code'?`<div class="f"><label for="lgCode">Inlogcode</label><input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></div>
-      <button class="btn gold" type="submit">Inloggen</button><button class="btn link" type="button" data-lg="terug">Ander e-mailadres</button>`
-      :`<div class="f"><label for="lgEmail">E-mailadres</label><input id="lgEmail" type="email" autocomplete="email" value="${esc(em)}" required></div><button class="btn gold" type="submit">Stuur inlogcode</button>`}
-    <p class="lg-msg" id="lgMsg" role="alert">${msg?esc(msg):''}</p></form>
-    ${b?`<button class="btn link small" data-lg="vergeet">Niet ${esc(name)}? Andere omgeving</button>`:''}</div>
+  const em=S.loginEmail||LS.get('email')||'';S.lgStep=step;
+  const titel=step==='nieuw'?(S.pwReset?'Kies een nieuw wachtwoord':'Stel een wachtwoord in'):b?'Welkom terug bij '+esc(name):'Inloggen';
+  const uitleg={code:`We hebben een inlogcode gestuurd naar <b>${esc(em)}</b>.`,wachtwoord:'Log in met je e-mailadres en wachtwoord.',
+    nieuw:S.pwReset?'Je bent ingelogd met een code. Kies nu een nieuw wachtwoord.':'Dan kun je voortaan direct inloggen, zonder op een code te wachten. Minstens 8 tekens.',
+    email:'Log in met je e-mailadres. Je krijgt een code per mail.'}[step]||'';
+  let form='';
+  if(step==='code')form=`<div class="f"><label for="lgCode">Inlogcode</label><input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></div>
+      <button class="btn gold" type="submit">Inloggen</button><button class="btn link" type="button" data-lg="terug">Ander e-mailadres</button>`;
+  else if(step==='wachtwoord')form=`<div class="f"><label for="lgEmail">E-mailadres</label><input id="lgEmail" type="email" autocomplete="username" value="${esc(em)}" required></div>
+      ${pwVeld('lgPw','Wachtwoord','current-password')}<button class="btn gold" type="submit">Inloggen</button>
+      <div class="lg-alt"><button class="btn link small" type="button" data-lg="vergeten">Wachtwoord vergeten?</button><button class="btn link small" type="button" data-lg="metcode">Inloggen met een code</button></div>`;
+  else if(step==='nieuw')form=`<input type="email" autocomplete="username" value="${esc(em)}" hidden>${pwVeld('lgPw1','Nieuw wachtwoord','new-password')}${pwVeld('lgPw2','Herhaal wachtwoord','new-password')}
+      <button class="btn gold" type="submit">Wachtwoord opslaan</button>${S.pwReset?'':'<button class="btn link" type="button" data-lg="later">Later instellen</button>'}`;
+  else form=`<div class="f"><label for="lgEmail">E-mailadres</label><input id="lgEmail" type="email" autocomplete="email" value="${esc(em)}" required></div><button class="btn gold" type="submit">Stuur inlogcode</button>
+      <div class="lg-alt"><button class="btn link small" type="button" data-lg="metww">Inloggen met wachtwoord</button></div>`;
+  L.innerHTML=`<div class="lg-card"><div class="lg-top">${head}<h1>${titel}</h1><p>${uitleg}</p></div>
+    <form id="lgForm" class="lg-form" novalidate>${form}<p class="lg-msg" id="lgMsg" role="alert">${msg?esc(msg):''}</p></form>
+    ${b&&['email','wachtwoord'].includes(step)?`<button class="btn link small" data-lg="vergeet">Niet ${esc(name)}? Andere omgeving</button>`:''}</div>
     <p class="lg-foot">Deekman CRM · door Deekman Enterprise</p>`;
-  setTimeout(()=>(step==='code'?$('#lgCode'):$('#lgEmail'))?.focus(),30);
+  setTimeout(()=>{const f={code:'#lgCode',nieuw:'#lgPw1',wachtwoord:em?'#lgPw':'#lgEmail'}[step]||'#lgEmail';$(f)?.focus()},30);
 }
+const pwFout=m=>/weak|short|at least|characters/i.test(m)?'Dit wachtwoord is te zwak. Kies minstens 8 tekens, liefst met cijfers of tekens.'
+  :/same|different from the old/i.test(m)?'Kies een ander wachtwoord dan je huidige.'
+  :/reauth|recent/i.test(m)?'Log voor de veiligheid even opnieuw in met een code en stel dan je wachtwoord in.':'Opslaan mislukt: '+m;
 async function loginSubmit(e){
-  e.preventDefault();const msg=$('#lgMsg');const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;
+  e.preventDefault();const msg=$('#lgMsg');const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;msg.textContent='';
   try{
-    if($('#lgEmail')){
+    const step=S.lgStep||'email';
+    if(step==='email'||step==='wachtwoord'){
       const em=$('#lgEmail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){msg.textContent='Vul een geldig e-mailadres in.';return}
       const {data:ok,error:e1}=await SB.rpc('email_heeft_toegang',{e:em});if(e1)throw e1;
       if(!ok){msg.textContent='Dit e-mailadres heeft geen toegang. Vraag de beheerder van je bedrijf om je toe te voegen.';return}
+      S.loginEmail=em;LS.set('email',em);
+      if(step==='wachtwoord'){
+        const pw=$('#lgPw').value;if(!pw){msg.textContent='Vul je wachtwoord in.';return}
+        const {error}=await SB.auth.signInWithPassword({email:em,password:pw});
+        if(error){msg.textContent=/confirm/i.test(error.message)?'Log de eerste keer in met een code; daarna kun je een wachtwoord instellen.'
+          :'E-mailadres of wachtwoord klopt niet. Nog geen wachtwoord ingesteld? Log in met een code en stel er daarna een in.';return}
+        LS.set('lgMode','wachtwoord');location.reload();return}
       const {error}=await SB.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});if(error)throw error;
-      S.loginEmail=em;LS.set('email',em);showLogin('code');
-    }else{
+      showLogin('code');
+    }else if(step==='code'){
       const code=$('#lgCode').value.replace(/\s+/g,'');if(code.length<6){msg.textContent='Vul de code uit de mail in.';return}
-      const {error}=await SB.auth.verifyOtp({email:S.loginEmail||LS.get('email'),token:code,type:'email'});
+      const {data,error}=await SB.auth.verifyOtp({email:S.loginEmail||LS.get('email'),token:code,type:'email'});
       if(error){msg.textContent='Deze code klopt niet of is verlopen. Vraag een nieuwe aan.';return}
+      const em=String(data?.user?.email||'').toLowerCase();
+      if(S.pwReset||(!data?.user?.user_metadata?.password_set&&!LS.get('pwLater:'+em))){showLogin('nieuw');return}
       location.reload();
+    }else if(step==='nieuw'){
+      const p1=$('#lgPw1').value,p2=$('#lgPw2').value;
+      if(p1.length<8){msg.textContent='Kies een wachtwoord van minstens 8 tekens.';return}
+      if(p1!==p2){msg.textContent='De twee wachtwoorden zijn niet hetzelfde.';return}
+      const {error}=await SB.auth.updateUser({password:p1,data:{password_set:true}});
+      if(error){msg.textContent=pwFout(error.message||'');return}
+      LS.set('lgMode','wachtwoord');S.pwReset=false;location.reload();
     }
   }catch(err){msg.textContent=/rate|seconds/i.test(err?.message||'')?'Even wachten voordat je een nieuwe code aanvraagt.':'Er ging iets mis: '+(err?.message||'onbekend')}
   finally{btn.disabled=false}
 }
 async function logout(){try{await SB.auth.signOut()}catch(e){}LS.del('bedrijf');location.reload()}
+
+/* ---- wachtwoord instellen of wijzigen vanuit de app ---- */
+async function openWachtwoord(){
+  const {data:{user}}=await SB.auth.getUser();const heeft=!!user?.user_metadata?.password_set;
+  let bg=$('#pwBg'),m=$('#pwModal');
+  if(!m){bg=document.createElement('div');bg.className='modal-bg';bg.id='pwBg';m=document.createElement('section');m.className='modal narrow pw-modal';m.id='pwModal';
+    m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','Wachtwoord');document.body.append(bg,m);bg.addEventListener('click',sluitWachtwoord)}
+  m.innerHTML=`<div class="dr-h"><h2>${heeft?'Wachtwoord wijzigen':'Wachtwoord instellen'}</h2><button class="btn small" data-act="pwSluit">Sluiten</button></div>
+    <div class="m-b"><form id="pwForm" class="sec" novalidate><p class="note">${heeft?'Kies een nieuw wachtwoord voor':'Met een wachtwoord log je voortaan direct in, zonder op een code te wachten. Voor'} <b>${esc(S.myId)}</b>. Minstens 8 tekens.</p>
+      <input type="email" autocomplete="username" value="${esc(S.myId)}" hidden>${pwVeld('pwN1','Nieuw wachtwoord','new-password')}${pwVeld('pwN2','Herhaal wachtwoord','new-password')}
+      <p class="lg-msg" id="pwMsg" role="alert"></p><div class="mrow"><button class="btn primary" type="submit">Opslaan</button><button class="btn" type="button" data-act="pwSluit">Annuleren</button></div>
+      <p class="note">Inloggen met een code per mail blijft ook altijd werken.</p></form></div>`;
+  bg.hidden=false;m.hidden=false;setTimeout(()=>$('#pwN1')?.focus(),30);
+}
+function sluitWachtwoord(){$('#pwBg')&&($('#pwBg').hidden=true);$('#pwModal')&&($('#pwModal').hidden=true)}
+async function pwOpslaan(e){e.preventDefault();const msg=$('#pwMsg'),btn=e.target.querySelector('button[type=submit]');msg.textContent='';
+  const p1=$('#pwN1').value,p2=$('#pwN2').value;
+  if(p1.length<8){msg.textContent='Kies een wachtwoord van minstens 8 tekens.';return}if(p1!==p2){msg.textContent='De twee wachtwoorden zijn niet hetzelfde.';return}
+  btn.disabled=true;try{const {error}=await SB.auth.updateUser({password:p1,data:{password_set:true}});if(error){msg.textContent=pwFout(error.message||'');return}
+    LS.set('lgMode','wachtwoord');sluitWachtwoord();toast('Je wachtwoord is opgeslagen. Je kunt nu ook met je wachtwoord inloggen')}
+  catch(err){msg.textContent='Opslaan mislukt. Probeer het opnieuw.'}finally{btn.disabled=false}}
 
 /* ================= INSTELLINGEN (eigenaar/beheerder) ================= */
 function viewInstellingen(){
@@ -2147,10 +2206,18 @@ function switchBedrijf(id){LS.set('bedrijf',id);location.hash='vandaag';location
 async function bootSaas(){
   if(!CFG.SUPABASE_URL||!CFG.SUPABASE_KEY||!window.supabase){$('#login').hidden=false;$('#login').innerHTML='<div class="lg-card"><h1>Nog niet ingesteld</h1><p>Vul in <b>config.js</b> de Supabase-URL en publishable key in. Zie README.md.</p></div>';$('#app').hidden=true;return}
   SB=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
-  document.addEventListener('submit',e=>{if(e.target.id==='lgForm')loginSubmit(e)});
-  document.addEventListener('click',e=>{const a=e.target.closest('[data-lg]');if(!a)return;if(a.dataset.lg==='terug'){S.loginEmail=null;showLogin('email')}if(a.dataset.lg==='vergeet'){LS.del('brand');LS.del('bedrijf');showLogin('email')}});
+  document.addEventListener('submit',e=>{if(e.target.id==='lgForm')loginSubmit(e);if(e.target.id==='pwForm')pwOpslaan(e)});
+  document.addEventListener('click',e=>{const a=e.target.closest('[data-lg]');if(!a)return;const k=a.dataset.lg;
+    if(k==='oog'){const i=$('#'+a.dataset.for);if(i){const zie=i.type==='password';i.type=zie?'text':'password';a.textContent=zie?'Verberg':'Toon';a.setAttribute('aria-label',zie?'Wachtwoord verbergen':'Wachtwoord tonen')}return}
+    const keepEm=()=>{const v=$('#lgEmail')?.value?.trim().toLowerCase();if(v){S.loginEmail=v;LS.set('email',v)}};
+    if(k==='terug'){S.loginEmail=null;S.pwReset=false;showLogin(LS.get('lgMode')==='wachtwoord'?'wachtwoord':'email')}
+    if(k==='vergeet'){LS.del('brand');LS.del('bedrijf');showLogin('email')}
+    if(k==='metww'){keepEm();LS.set('lgMode','wachtwoord');showLogin('wachtwoord')}
+    if(k==='metcode'){keepEm();LS.set('lgMode','code');S.pwReset=false;showLogin('email')}
+    if(k==='vergeten'){keepEm();S.pwReset=true;showLogin('email',S.loginEmail?'':'Vul je e-mailadres in. Je krijgt een code; daarna kies je een nieuw wachtwoord.');if(S.loginEmail)$('#lgForm').requestSubmit()}
+    if(k==='later'){const em=S.loginEmail||LS.get('email')||'';LS.set('pwLater:'+em,1);location.reload()}});
   const {data:{session}}=await SB.auth.getSession();
-  if(!session){showLogin('email');return}
+  if(!session){showLogin(LS.get('lgMode')==='wachtwoord'?'wachtwoord':'email');return}
   const email=String(session.user.email||'').toLowerCase();
   const {data:bs,error}=await SB.rpc('mijn_bedrijven');
   if(error||!bs?.length){showLogin('email',error?'Verbinding mislukt: '+error.message:'Je account heeft (nog) geen toegang tot een actief bedrijf. Vraag je beheerder om je toe te voegen.');await SB.auth.signOut();return}
@@ -2278,8 +2345,8 @@ function mbPanel(){
       ${adm?`<div class="mrow" style="margin-top:6px">${S.mbConfirm?`<span class="note">Koppeling verbreken? Je gegevens in Moneybird blijven bestaan.</span><button class="btn small danger" data-act="mbUitJa" ${busy?'disabled':''}>Ja, ontkoppelen</button><button class="btn small" data-act="mbUitNee">Annuleren</button>`:'<button class="btn link small" data-act="mbUit">Moneybird ontkoppelen</button>'}</div>`:''}`}
   else{body=`<p>Koppel jullie Moneybird-administratie. Dan zet je klanten met één klik door, maak je facturen vanuit offertes en contracten, en zie je in het CRM wat betaald, open of te laat is.</p>
       ${adm?`<div class="mrow"><button class="btn gold" data-act="mbStart" ${busy?'disabled':''}>${busy==='start'?'Doorsturen naar Moneybird…':'Koppel Moneybird'}</button></div><p class="note">Je logt in bij Moneybird en klikt op <b>Toestaan</b>. Het CRM krijgt toegang tot contacten, verkoopfacturen, offertes en je templates. Je kunt de koppeling altijd weer verbreken.</p>`:'<p class="note">Een eigenaar of beheerder kan Moneybird koppelen.</p>'}`}
-  return `<section class="panel" id="koppelingen"><div class="panel-h"><div><h2>Koppelingen</h2><p class="hint">Verbind het CRM met jullie boekhoudprogramma.</p></div></div>
-    <div class="mb-card"><div class="mb-logo" aria-hidden="true">MB</div><div class="mb-body"><h3>Moneybird</h3>${body}</div></div></section>`;
+  return `<section class="panel" id="koppelingen"><div class="panel-h"><div><h2>Koppelingen</h2><p class="hint">Verbind het CRM met jullie boekhoudprogramma${S.isPlatform?' en met Leerpuls':''}.</p></div></div>
+    <div class="mb-card"><div class="mb-logo" aria-hidden="true">MB</div><div class="mb-body"><h3>Moneybird</h3>${body}</div></div>${typeof lpPanel==='function'?lpPanel():''}</section>`;
 }
 function mbMatchHtml(){
   if(!S.mbMatch)return `<div class="mrow"><button class="btn" data-act="mbMatch" ${S.mbBusy?'disabled':''}>${S.mbBusy==='match'?'Contacten ophalen…':'Bestaande relaties koppelen aan Moneybird'}</button></div>`;
@@ -2473,16 +2540,56 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.matches('[data-m
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mbview]');if(!b)return;S.mbPdfView=b.dataset.mbview;mbRedrawSend()},true);
 Object.assign(MB_ACTS,{mbVoorbeeld,mbOfferteConcept,mbOfferteVerstuur});
 
+/* ================= LEERPULS-KOPPELING (alleen Deekman-beheer) ================= */
+// De functie Crm leest scholen en abonnees uit Leerpuls en zet ze als relaties in dit bedrijf (id's beginnen met lp-).
+// Status staat in instellingen/leerpuls; een geplande taak werkt elk kwartier bij.
+const lpOn=()=>!!S.lp?.aan;
+const LP_AB={actief:['Actief','st-klant'],achterstand:['Betaling mislukt','st-spoed'],opgezegd:['Opgezegd','st-verloren'],geen:['Aangemeld, niet betaald','st-muted'],open:['Betaling gestart','st-muted']};
+function lpErr(e){if(e?.code==='niet_ingesteld')return e.message;if(e?.code==='lp_sleutel')return 'Leerpuls weigert de sleutel. Controleer LEERPULS_SERVICE_KEY (de secret/service_role key van het Leerpuls-project).';
+  if(e?.code==='geen_toegang')return e.message||'Alleen Deekman-beheerders kunnen dit.';if(e?.code==='netwerk')return 'Geen verbinding. Controleer je internet.';return e?.message||'Leerpuls bijwerken mislukt.'}
+async function lpSync(quiet,aanzetten){if(S.lpBusy)return;S.lpBusy=aanzetten?'aan':'sync';if(!quiet)render();
+  try{const r=await fnCall({actie:'lp_sync',aanzetten:!!aanzetten});
+    if(!quiet||r.nieuw)toast(aanzetten?`Leerpuls gekoppeld: ${r.scholen} scholen, ${r.abonnees} abonnees en ${r.leads} aanmeldingen staan nu in het CRM`
+      :r.nieuw||r.gewijzigd?`Leerpuls bijgewerkt: ${r.nieuw} nieuw, ${r.gewijzigd} gewijzigd`:'Leerpuls is al up-to-date')}
+  catch(e){if(!quiet)toast(lpErr(e))}
+  S.lpBusy=null;render()}
+async function lpUit(){S.lpBusy='uit';render();try{await fnCall({actie:'lp_uit'});S.lpConfirm=false;toast('Leerpuls-koppeling staat uit. De relaties blijven in het CRM staan')}catch(e){toast(lpErr(e))}S.lpBusy=null;render()}
+function lpPanel(){
+  if(!S.isPlatform)return '';const busy=S.lpBusy,st=S.lp||{};const t=st.telling||{};
+  const body=lpOn()?`<div class="mb-ok"><span class="mb-dot"></span><div><b>Klanten uit Leerpuls staan in dit CRM</b><span class="note">${st.laatste_sync?'Bijgewerkt '+mbWanneer(st.laatste_sync):'Nog niet bijgewerkt'} · werkt elk kwartier vanzelf bij</span></div></div>
+      ${st.fout?`<p class="note warnx">Laatste automatische update mislukt: ${esc(st.fout)}</p>`:''}
+      <div class="mb-mini"><div><small>Scholen</small><b class="num">${t.scholen??'–'}</b></div><div><small>Betalende abonnees</small><b class="num">${t.abonnees??'–'}</b></div><div><small>Aangemeld, niet betaald</small><b class="num">${t.leads??'–'}</b></div></div>
+      <div class="mrow"><button class="btn" data-act="lpNu" ${busy?'disabled':''}>${busy==='sync'?'Bijwerken…':'Nu bijwerken'}</button><a class="btn link" href="${esc(st.url||'https://leerpuls.deekmanenterprises.com/')}" target="_blank" rel="noopener">Open Leerpuls</a></div>
+      <div class="mrow">${S.lpConfirm?`<span class="note">Koppeling uitzetten? De relaties blijven staan maar worden niet meer bijgewerkt.</span><button class="btn small danger" data-act="lpUitJa" ${busy?'disabled':''}>Ja, uitzetten</button><button class="btn small" data-act="lpUitNee">Annuleren</button>`:'<button class="btn link small" data-act="lpUitVraag">Koppeling uitzetten</button>'}</div>`
+    :`<p>Zet de scholen en abonnees uit Leerpuls automatisch in dit CRM. Scholen en betalende abonnees worden klant met hun maandbedrag als omzet; aanmeldingen die nog niet betaald hebben worden lead; opgezegde abonnementen worden verloren. Nieuwe klanten en wijzigingen komen er elk kwartier vanzelf bij.</p>
+      <div class="mrow"><button class="btn gold" data-act="lpAan" ${busy?'disabled':''}>${busy==='aan'?'Klanten ophalen…':'Haal Leerpuls-klanten naar '+esc(brandName())}</button></div>
+      <p class="note">Alleen zichtbaar voor Deekman-beheer. Leerpuls zelf verandert niet: het CRM leest alleen.</p>`;
+  return `<div class="mb-card" style="margin-top:12px"><div class="mb-logo lp-logo" aria-hidden="true">LP</div><div class="mb-body"><h3>Leerpuls</h3>${body}</div></div>`;
+}
+function drawLp(){const box=$('#lpSec');if(!box)return;const r=relById(S.openId);if(!r?.lp){box.hidden=true;box.innerHTML='';return}box.hidden=false;const l=r.lp;
+  let regel='';
+  if(l.soort==='school')regel=`<b>School</b> · ${l.gebruikt} van ${l.plekken} plekken in gebruik${l.prijs?` · ${fmt(l.prijs)} per plek = <b>${fmt(l.gebruikt*l.prijs)}</b>`:''}${l.status&&l.status!=='actief'?` · <span class="pill st-verloren">${esc(l.status)}</span>`:''}${l.plaats?' · '+esc(l.plaats):''}`;
+  else{const [lab,cls]=LP_AB[l.abo_status]||[l.abo_status,'st-muted'];regel=`<b>Abonnee</b> · <span class="pill ${cls}">${esc(lab)}</span>${l.proef_tot?` · gratis proef tot ${fmtDate(l.proef_tot)}`:''}${l.abo_status==='opgezegd'&&l.betaald_tot?` · toegang tot ${fmtDate(l.betaald_tot)}`:''}${l.opleiding?' · '+esc(l.opleiding):''}`}
+  box.innerHTML=`<div class="sec-h"><h3>Leerpuls</h3><a class="btn link small" href="${esc(l.url||'https://leerpuls.deekmanenterprises.com/')}" target="_blank" rel="noopener">Open in Leerpuls</a></div>
+    <p class="lp-regel">${regel}</p>${l.weg?'<p class="note warnx">Staat niet meer in Leerpuls.</p>':''}
+    <p class="note">Naam, contactpersoon, fase en de dienst "Leerpuls" worden vanuit Leerpuls bijgewerkt. Notities, taken en eigenaar blijven van jullie.</p>`}
+function lpBoot(db){
+  db.doc('instellingen/leerpuls').onSnapshot(s=>{S.lp=s.exists?s.data():null;
+    if(lpOn()&&S.isPlatform&&!S.lpAuto){S.lpAuto=true;const oud=!S.lp.laatste_sync||Date.now()-new Date(S.lp.laatste_sync)>15*6e4;if(oud)setTimeout(()=>lpSync(true),2500)}
+    if(S.ready)render()},()=>{});
+}
+Object.assign(MB_ACTS,{lpAan:()=>lpSync(false,true),lpNu:()=>lpSync(false),lpUitVraag:()=>{S.lpConfirm=true;render()},lpUitNee:()=>{S.lpConfirm=false;render()},lpUitJa:lpUit});
+
 (async()=>{
   let caps;try{caps=await bootSaas()}catch(e){console.error(e);showLogin('email','Opstarten mislukt: '+(e?.message||e))}
   if(!caps)return;
   const {db,user,dl,ai}=caps;
   S.db=db;S.user=user;S.dl=dl;S.ai=ai;S.mail=true;S.toolsOk=true;
-  mbBoot(db);
+  mbBoot(db);lpBoot(db);
   {const h=location.hash.slice(1);if(TITLES[h])S.tab=h}
   S.me=await user.me();S.isAdmin=['eigenaar','beheerder','platform'].includes(S.rol);S.canWrite=true;
   S.names[S.myId]=S.me.name;
-  $('#me').innerHTML=`<img alt="" src="${esc(S.me.avatarUrl)}"><span class="who"><b id="meName"></b><span class="role">${{eigenaar:'Eigenaar',beheerder:'Beheerder',medewerker:'Medewerker',platform:'Deekman-beheer'}[S.rol]||''}</span></span><button class="btn small out" data-act="logout" title="Uitloggen" aria-label="Uitloggen"><svg><use href="#i-out"/></svg></button>`;loadDag();
+  $('#me').innerHTML=`<img alt="" src="${esc(S.me.avatarUrl)}"><span class="who"><b id="meName"></b><span class="role">${{eigenaar:'Eigenaar',beheerder:'Beheerder',medewerker:'Medewerker',platform:'Deekman-beheer'}[S.rol]||''}</span></span><button class="btn small out" data-act="pwOpen" title="Wachtwoord" aria-label="Wachtwoord instellen of wijzigen"><svg><use href="#i-key"/></svg></button><button class="btn small out" data-act="logout" title="Uitloggen" aria-label="Uitloggen"><svg><use href="#i-out"/></svg></button>`;loadDag();
   $('#meName').textContent=S.me.name;
   render();
   const got={};const need=['relaties','activiteiten','taken','offertes','auto'];
