@@ -2008,7 +2008,7 @@ function showLogin(step,msg){
   L.innerHTML=`<div class="lg-card"><div class="lg-top">${head}<h1>${titel}</h1><p>${uitleg}</p></div>
     <form id="lgForm" class="lg-form" novalidate>${form}<p class="lg-msg" id="lgMsg" role="alert">${msg?esc(msg):''}</p></form>
     ${b&&['email','wachtwoord'].includes(step)?`<button class="btn link small" data-lg="vergeet">Niet ${esc(name)}? Andere omgeving</button>`:''}</div>
-    <p class="lg-foot">Deekman CRM · door Deekman Enterprise</p>`;
+    <p class="lg-foot">Deekman CRM · door Deekman Enterprise · <a href="welkom/">Wat is Deekman CRM?</a></p>`;
   setTimeout(()=>{const f={code:'#lgCode',nieuw:'#lgPw1',wachtwoord:em?'#lgPw':'#lgEmail'}[step]||'#lgEmail';$(f)?.focus()},30);
 }
 const pwFout=m=>/weak|short|at least|characters/i.test(m)?'Dit wachtwoord is te zwak. Kies minstens 8 tekens, liefst met cijfers of tekens.'
@@ -2217,7 +2217,11 @@ async function bootSaas(){
     if(k==='vergeten'){keepEm();S.pwReset=true;showLogin('email',S.loginEmail?'':'Vul je e-mailadres in. Je krijgt een code; daarna kies je een nieuw wachtwoord.');if(S.loginEmail)$('#lgForm').requestSubmit()}
     if(k==='later'){const em=S.loginEmail||LS.get('email')||'';LS.set('pwLater:'+em,1);location.reload()}});
   const {data:{session}}=await SB.auth.getSession();
-  if(!session){showLogin(LS.get('lgMode')==='wachtwoord'?'wachtwoord':'email');return}
+  if(!session){
+    // nieuwe bezoeker (nooit ingelogd op dit apparaat, geen inloglink): eerst de landingspagina
+    const q=location.search;
+    if(!LS.get('brand')&&!LS.get('email')&&!LS.get('lgMode')&&!/[?&](login|mb)\b/.test(q)&&!location.hash){location.replace('welkom/');return}
+    showLogin(LS.get('lgMode')==='wachtwoord'?'wachtwoord':'email');return}
   const email=String(session.user.email||'').toLowerCase();
   const {data:bs,error}=await SB.rpc('mijn_bedrijven');
   if(error||!bs?.length){showLogin('email',error?'Verbinding mislukt: '+error.message:'Je account heeft (nog) geen toegang tot een actief bedrijf. Vraag je beheerder om je toe te voegen.');await SB.auth.signOut();return}
