@@ -2558,6 +2558,8 @@ function lpPanel(){
   if(!S.isPlatform)return '';const busy=S.lpBusy,st=S.lp||{};const t=st.telling||{};
   const body=lpOn()?`<div class="mb-ok"><span class="mb-dot"></span><div><b>Klanten uit Leerpuls staan in dit CRM</b><span class="note">${st.laatste_sync?'Bijgewerkt '+mbWanneer(st.laatste_sync):'Nog niet bijgewerkt'} · werkt elk kwartier vanzelf bij</span></div></div>
       ${st.fout?`<p class="note warnx">Laatste automatische update mislukt: ${esc(st.fout)}</p>`:''}
+      ${t.facturen_fout?`<p class="note warnx">${t.facturen_fout} gratis factu${t.facturen_fout===1?'ur is':'ren zijn'} in Leerpuls mislukt. Kijk in Leerpuls bij de functie Facturen (check-link).</p>`:''}
+      ${st.facturen_actief?'<p class="note">Facturen voor gratis gebruik komen als contactmoment bij de klant.</p>':''}
       <div class="mb-mini"><div><small>Scholen</small><b class="num">${t.scholen??'–'}</b></div><div><small>Betalende abonnees</small><b class="num">${t.abonnees??'–'}</b></div><div><small>Aangemeld, niet betaald</small><b class="num">${t.leads??'–'}</b></div><div><small>Gratis, school en docent</small><b class="num">${t.gratis??'–'}</b></div></div>
       <div class="mrow"><button class="btn" data-act="lpNu" ${busy?'disabled':''}>${busy==='sync'?'Bijwerken…':'Nu bijwerken'}</button><a class="btn link" href="${esc(st.url||'https://leerpuls.deekmanenterprises.com/')}" target="_blank" rel="noopener">Open Leerpuls</a></div>
       <div class="mrow">${S.lpConfirm?`<span class="note">Koppeling uitzetten? De relaties blijven staan maar worden niet meer bijgewerkt.</span><button class="btn small danger" data-act="lpUitJa" ${busy?'disabled':''}>Ja, uitzetten</button><button class="btn small" data-act="lpUitNee">Annuleren</button>`:'<button class="btn link small" data-act="lpUitVraag">Koppeling uitzetten</button>'}</div>`
@@ -2566,13 +2568,16 @@ function lpPanel(){
       <p class="note">Alleen zichtbaar voor Deekman-beheer. Leerpuls zelf verandert niet: het CRM leest alleen.</p>`;
   return `<div class="mb-card" style="margin-top:12px"><div class="mb-logo lp-logo" aria-hidden="true">LP</div><div class="mb-body"><h3>Leerpuls</h3>${body}</div></div>`;
 }
+const LP_MND=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+function lpFactuurRegel(r){const f=r.lpFacturen?.laatste;if(!f?.periode)return '';const [y,m]=String(f.periode).split('-');
+  return `<p class="lp-regel">🧾 Laatste factuur: <b>${LP_MND[(+m||1)-1]} ${esc(y)}</b> (€ ${Number(f.bedrag||0).toFixed(2).replace('.',',')})${f.status==='concept'?' · <span class="pill st-muted">concept</span>':''}${f.nr?' · '+esc(f.nr):''}</p>`}
 function drawLp(){const box=$('#lpSec');if(!box)return;const r=relById(S.openId);if(!r?.lp){box.hidden=true;box.innerHTML='';return}box.hidden=false;const l=r.lp;
   let regel='';
   if(l.soort==='school')regel=`<b>School</b> · ${l.gebruikt} van ${l.plekken} plekken in gebruik${l.prijs?` · ${fmt(l.prijs)} per plek = <b>${fmt(l.gebruikt*l.prijs)}</b>`:''}${l.status&&l.status!=='actief'?` · <span class="pill st-verloren">${esc(l.status)}</span>`:''}${l.plaats?' · '+esc(l.plaats):''}`;
   else if(['gratis','schoolstudent','docent'].includes(l.soort))regel=`<b>${l.soort==='docent'?'Docent':l.soort==='schoolstudent'?'Student via school':'Gratis account'}</b>${l.school?' · '+esc(l.school):''} · geen omzet${l.opleiding?' · '+esc(l.opleiding):''}`;
   else{const [lab,cls]=LP_AB[l.abo_status]||[l.abo_status,'st-muted'];regel=`<b>Abonnee</b> · <span class="pill ${cls}">${esc(lab)}</span>${l.proef_tot?` · gratis proef tot ${fmtDate(l.proef_tot)}`:''}${l.abo_status==='opgezegd'&&l.betaald_tot?` · toegang tot ${fmtDate(l.betaald_tot)}`:''}${l.opleiding?' · '+esc(l.opleiding):''}`}
   box.innerHTML=`<div class="sec-h"><h3>Leerpuls</h3><a class="btn link small" href="${esc(l.url||'https://leerpuls.deekmanenterprises.com/')}" target="_blank" rel="noopener">Open in Leerpuls</a></div>
-    <p class="lp-regel">${regel}</p>${l.weg?'<p class="note warnx">Staat niet meer in Leerpuls.</p>':''}
+    <p class="lp-regel">${regel}</p>${lpFactuurRegel(r)}${l.weg?'<p class="note warnx">Staat niet meer in Leerpuls.</p>':''}
     <p class="note">Naam, contactpersoon, fase en de dienst "Leerpuls" worden vanuit Leerpuls bijgewerkt. Notities, taken en eigenaar blijven van jullie.</p>`}
 function lpBoot(db){
   db.doc('instellingen/leerpuls').onSnapshot(s=>{S.lp=s.exists?s.data():null;
