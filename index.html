@@ -378,6 +378,22 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 @media (max-width:900px){.toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 /* ---- smalle modals: hoogte op inhoud (Safari klapte flex:1 bij fit-content in) ---- */
 .modal.narrow .m-b{flex:0 1 auto;min-height:0}
+/* ---- Documenten ---- */
+.doc-zoek{margin-left:auto}.doc-zoek input{min-height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--surface);color:var(--ink);font:inherit;min-width:220px}
+.doc-ico{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;margin-right:8px;vertical-align:-8px;background:var(--surface-2)}
+.doc-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}.doc-ico.factuur{color:var(--good,#1F8A4C)}.doc-ico.offerte{color:var(--accent-l,#8A6A08)}
+.doc-modal{max-width:1100px;display:flex;flex-direction:column}
+.doc-h{gap:12px;flex-wrap:wrap}.doc-h h2{margin:0}.doc-acties{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.doc-body{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface-2);padding:12px}
+.doc-pdf{flex:1;width:100%;min-height:60vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+.doc-tip{margin:8px 0 0;font-size:12.5px;text-align:center}
+.doc-pages{flex:1;min-height:60vh;max-height:calc(100vh - 170px);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px;outline:none}
+.doc-blad{max-width:100%;height:auto;background:#fff;box-shadow:0 6px 24px rgba(8,11,22,.18);border-radius:4px}
+.doc-leeg{flex:1;min-height:50vh;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center}
+.doc-spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold,#D9A514);animation:docspin .9s linear infinite}
+@keyframes docspin{to{transform:rotate(360deg)}}
+@media (max-width:640px){.doc-zoek{margin-left:0;width:100%}.doc-zoek input{width:100%;min-width:0}.doc-pdf{min-height:55vh}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* ---- Moneybird ---- */
 .mb-card{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface-2)}
 .mb-logo{width:44px;height:44px;border-radius:11px;background:#1A6BF0;color:#fff;display:grid;place-items:center;font:700 15px var(--f-head);letter-spacing:.02em}
@@ -449,7 +465,7 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
   <symbol id="i-pipeline" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
   <symbol id="i-relaties" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></symbol>
   <symbol id="i-taken" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
-  <symbol id="i-offertes" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24"><path d="M8 3h7l4 4v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v4h4"/><path d="M4 7v13a2 2 0 0 0 2 2h9"/></symbol><symbol id="i-offertes" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
   <symbol id="i-omzet" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
   <symbol id="i-puls-ai" viewBox="0 0 24 24"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 15c.3 1.6 1 2.4 2.5 2.6-1.5.3-2.2 1-2.5 2.6-.3-1.6-1-2.3-2.5-2.6 1.5-.2 2.2-1 2.5-2.6z"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3m-4 4 3 3m-5-1 2 2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
@@ -472,6 +488,7 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
       <button class="tab" role="tab" data-tab="relaties" aria-selected="false"><svg><use href="#i-relaties"/></svg><span class="lbl">Relaties</span></button>
       <button class="tab" role="tab" data-tab="taken" aria-selected="false"><svg><use href="#i-taken"/></svg><span class="lbl">Taken</span><span class="cnt" id="taskCnt" hidden></span></button>
       <button class="tab" role="tab" data-tab="offertes" aria-selected="false"><svg><use href="#i-offertes"/></svg><span class="lbl">Offertes</span></button>
+      <button class="tab" role="tab" data-tab="documenten" aria-selected="false"><svg><use href="#i-docs"/></svg><span class="lbl">Documenten</span></button>
       <button class="tab" role="tab" data-tab="omzet" aria-selected="false"><svg><use href="#i-omzet"/></svg><span class="lbl">Omzet</span></button>
       <div class="nav-sep"></div>
       <button class="tab" role="tab" data-tab="puls-ai" aria-selected="false"><svg><use href="#i-puls-ai"/></svg><span class="lbl">Puls AI</span></button>
@@ -497,6 +514,8 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog"></aside>
 <div class="modal-bg" id="sendBg" hidden></div>
 <section class="modal" id="sendModal" hidden role="dialog" aria-modal="true" aria-label="Offerte versturen"></section>
+<div class="modal-bg" id="docBg" hidden data-act="docSluit"></div>
+<section class="modal doc-modal" id="docModal" hidden role="dialog" aria-modal="true" aria-label="Document bekijken"></section>
 <div class="modal-bg" id="mailBg" hidden></div>
 <section class="modal narrow" id="mailModal" hidden role="dialog" aria-modal="true" aria-label="E-mail opstellen"></section>
 <div class="toast" id="toast" hidden></div>
@@ -585,7 +604,7 @@ async function resolveNames(){
 const peopleIds=()=>[...new Set([S.myId,...S.rels.map(r=>r.owner),...S.tasks.map(t=>t.assignee)].filter(Boolean))];
 
 /* ================= RENDER ================= */
-const TITLES={vandaag:['Vandaag',''],klantpuls:['Klantpuls','Nooit meer klanten vergeten'],pipeline:['Pipeline','Van lead tot klant'],relaties:['Relaties & omzet','Alle leads en klanten'],taken:['Taken','Wat er moet gebeuren'],offertes:['Offertes','Maken, versturen en opvolgen'],omzet:['Omzet & cijfers','Hoe het bedrijf ervoor staat'],'puls-ai':['Puls AI','De slimme bedrijfsassistent'],instellingen:['Instellingen','Huisstijl, bedrijfsgegevens en team'],beheer:['Beheer','Alle bedrijven op Deekman CRM']};
+const TITLES={vandaag:['Vandaag',''],klantpuls:['Klantpuls','Nooit meer klanten vergeten'],pipeline:['Pipeline','Van lead tot klant'],relaties:['Relaties & omzet','Alle leads en klanten'],taken:['Taken','Wat er moet gebeuren'],offertes:['Offertes','Maken, versturen en opvolgen'],documenten:['Documenten','Alle offertes en facturen'],omzet:['Omzet & cijfers','Hoe het bedrijf ervoor staat'],'puls-ai':['Puls AI','De slimme bedrijfsassistent'],instellingen:['Instellingen','Huisstijl, bedrijfsgegevens en team'],beheer:['Beheer','Alle bedrijven op Deekman CRM']};
 function render(){
   if(!TITLES[S.tab])S.tab='vandaag';
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===S.tab));
@@ -601,7 +620,7 @@ function render(){
   if(!S.ready)return;
   const rels=visRels();let html='';
   if(S.rels.some(r=>r.example)&&S.canWrite&&S.isAdmin) html+=`<div class="banner"><span>Je ziet <b>voorbeelddata</b>. Verwijder die zodra je eigen relaties invoert.</span><button class="btn small" data-act="clearExamples">Voorbeelddata verwijderen</button></div>`;
-  if(!rels.length&&!['taken','puls-ai','instellingen','beheer'].includes(S.tab)){
+  if(!rels.length&&!['taken','puls-ai','instellingen','beheer','documenten'].includes(S.tab)){
     html+=`<div class="empty-state"><h2>${S.isAdmin?'Nog geen relaties':'Nog geen relaties aan jou toegewezen'}</h2>
       <p>${S.isAdmin?'Voeg je eerste lead of klant toe. Klantpuls bewaakt daarna automatisch wanneer je weer contact moet opnemen, en geef klanten diensten met een maandbedrag om de omzet te zien.':'Zodra een beheerder je een relatie toewijst of je zelf een lead toevoegt, verschijnt die hier.'}</p>
       <div class="acts">${S.canWrite?`<button class="btn gold" data-act="new">+ Eerste relatie toevoegen</button>`:''}
@@ -610,7 +629,7 @@ function render(){
   }
   const spo=spoedItems().filter(x=>x.level==='spoed');
   if(spo.length&&!['vandaag','puls-ai','instellingen','beheer'].includes(S.tab))html+=`<div class="spoedbar"><span><b>${spo.length} ${spo.length===1?'zaak':'zaken'} met spoed</b>: ${esc(spo.slice(0,2).map(x=>x.relName+' – '+x.title).join(' · '))}${spo.length>2?' …':''}</span><button class="btn small" data-act="spoedGo">Bekijk</button></div>`;
-  const V={vandaag:()=>viewVandaag(rels),klantpuls:viewKlantpuls,pipeline:()=>viewPipeline(rels),relaties:()=>viewRelaties(rels),taken:viewTaken,offertes:viewOffertes,omzet:()=>viewOverzicht(rels),'puls-ai':viewPulsAI,instellingen:viewInstellingen,beheer:viewBeheer};
+  const V={vandaag:()=>viewVandaag(rels),klantpuls:viewKlantpuls,pipeline:()=>viewPipeline(rels),relaties:()=>viewRelaties(rels),taken:viewTaken,offertes:viewOffertes,omzet:()=>viewOverzicht(rels),documenten:viewDocumenten,'puls-ai':viewPulsAI,instellingen:viewInstellingen,beheer:viewBeheer};
   html+=V[S.tab]();
   const ae=document.activeElement?.id;const q=ae==='q'?$('#q').selectionStart:null;
   m.innerHTML=`<div class="view">${html}</div>`;
@@ -1021,8 +1040,8 @@ async function copyMail(){
 function paperLines(){const B=S.brand||{};return [B.adres,B.postcode_plaats,B.telefoon,B.reply_to,B.website].filter(Boolean)}
 function paperFoot(){const B=S.brand||{};return [B.kvk?'KvK '+B.kvk:'',B.btw?'Btw '+B.btw:'',B.iban?'IBAN '+B.iban:''].filter(Boolean).join(' · ')}
 async function offerPdf(){const {doc,name}=await buildPdf();await saveFile(name,doc.output('blob'))}
-async function buildPdf(){
-  const {o}=S.send;const r=relById(o.relId)||{name:'Klant'};const c=contactList(r)[S.send.ci];const {m,e,btwE,btwM}=offerCalc(o);
+async function buildPdf(oo,cci){
+  const o=oo||S.send.o;const r=relById(o.relId)||{name:'Klant'};const c=contactList(r)[cci??S.send?.ci??0];const {m,e,btwE,btwM}=offerCalc(o);
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});const prim=rgb(S.brand?.kleur_primair||'#12172B'),acc=rgb(S.brand?.kleur_accent||'#D9A514'),ink=[26,29,36],mut=[90,99,117];
   const head=lum(S.brand?.kleur_primair||'#12172B')>.75?ink:prim;
   const eu=v=>'EUR '+Math.round(v).toLocaleString('nl-NL');
@@ -1031,11 +1050,12 @@ async function buildPdf(){
   else{doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(...head);doc.text(brandName(),20,24);ty=30}
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...mut);
   const pl=paperLines();if(lg){doc.setFont('helvetica','bold');doc.setTextColor(...head);doc.text(brandName(),20,ty);doc.setFont('helvetica','normal');doc.setTextColor(...mut);ty+=4.5}
-  if(pl.length)doc.text(doc.splitTextToSize(pl.join(' · '),110),20,ty);
+  const plL=pl.length?doc.splitTextToSize(pl.join(' · '),110):[];if(plL.length)doc.text(plL,20,ty);
+  const lnY=Math.max(42,ty+plL.length*4+3),dy=lnY-42;
   doc.text(['Offertenummer','Datum','Geldig tot'],140,24);doc.setTextColor(...ink);doc.text([o.number||'',fmtDate(o.sentDate||todayISO()),fmtDate(o.validUntil)],168,24);
-  doc.setDrawColor(...acc);doc.setLineWidth(.8);doc.line(20,42,190,42);
-  doc.setTextColor(...mut);doc.text('Aan',20,52);doc.setTextColor(...ink);doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(r.name,20,58);
-  doc.setFont('helvetica','normal');doc.setFontSize(10);let y=64;if(c?.name){doc.text('t.a.v. '+c.name,20,y);y+=5}if(c?.email){doc.text(c.email,20,y);y+=5}
+  doc.setDrawColor(...acc);doc.setLineWidth(.8);doc.line(20,lnY,190,lnY);
+  doc.setTextColor(...mut);doc.text('Aan',20,52+dy);doc.setTextColor(...ink);doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text(r.name,20,58+dy);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);let y=64+dy;if(c?.name){doc.text('t.a.v. '+c.name,20,y);y+=5}if(c?.email){doc.text(c.email,20,y);y+=5}
   y+=8;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...head);doc.text(doc.splitTextToSize('Offerte'+(o.title?': '+o.title:''),170),20,y);y+=10;
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...ink);
   if(o.note){const ln=doc.splitTextToSize(o.note,170);doc.text(ln,20,y);y+=ln.length*5+4}
@@ -2379,7 +2399,7 @@ function drawMb(soft){
   const list=mbInv(r),s=mbSum(list),rec=(S.mbF?.terugkerend||[]).filter(x=>x.c===String(r.mbContactId));
   let h=head+`<div class="mb-mini"><div><small>Gefactureerd dit jaar</small><b class="num">${fmt(s.jaar)}</b></div><div><small>Totaal gefactureerd</small><b class="num">${fmt(s.totaal)}</b></div><div><small>Openstaand</small><b class="num">${fmt(s.open)}</b></div><div><small>Te laat</small><b class="num ${s.laat?'bad':''}">${fmt(s.laat)}</b></div></div>`;
   if(rec.length)h+=`<p class="note">Maandfactuur loopt: ${rec.map(x=>`${fmt(x.ex)} per ${x.freq==='month'?(x.n>1?x.n+' maanden':'maand'):x.freq==='quarter'?'kwartaal':x.freq==='year'?'jaar':x.freq}${x.volgende?', volgende op '+fmtDate(x.volgende):''}`).join(' · ')}</p>`;
-  h+=list.length?`<ul class="mb-inv">${list.slice(0,S.mbAllInv===r.id?100:6).map(f=>`<li><a href="${mbWeb(f)}" target="_blank" rel="noopener"><span class="nr">${esc(f.nr||'concept')}</span><span class="dt">${fmtDate(f.d)}</span><span class="num">${fmt(f.in)}</span>${mbPill(f.st)}</a></li>`).join('')}</ul>${list.length>6&&S.mbAllInv!==r.id?`<button type="button" class="btn link small" data-act="mbMeer">Alle ${list.length} facturen</button>`:''}`
+  h+=list.length?`<ul class="mb-inv">${list.slice(0,S.mbAllInv===r.id?100:6).map(f=>`<li><a href="${mbWeb(f)}" target="_blank" rel="noopener" data-doc="f:${esc(f.id)}" title="Bekijk de factuur"><span class="nr">${esc(f.nr||'concept')}</span><span class="dt">${fmtDate(f.d)}</span><span class="num">${fmt(f.in)}</span>${mbPill(f.st)}</a></li>`).join('')}</ul>${list.length>6&&S.mbAllInv!==r.id?`<button type="button" class="btn link small" data-act="mbMeer">Alle ${list.length} facturen</button>`:''}`
     :`<p class="note">${S.mbF?'Nog geen facturen voor deze klant in Moneybird.':'Facturen worden opgehaald…'}</p>`;
   if(S.canWrite)h+=S.mbForm?.relId===r.id?mbFormHtml():`<div class="mrow"><button type="button" class="btn small primary" data-act="mbFactuur">Factuur maken</button><button type="button" class="btn link small" data-act="mbLos">Loskoppelen</button></div>`;
   box.innerHTML=h;
@@ -2589,6 +2609,116 @@ function lpBoot(db){
     if(S.ready)render()},()=>{});
 }
 Object.assign(MB_ACTS,{lpAan:()=>lpSync(false,true),lpNu:()=>lpSync(false),lpUitVraag:()=>{S.lpConfirm=true;render()},lpUitNee:()=>{S.lpConfirm=false;render()},lpUitJa:lpUit});
+
+/* ================= DOCUMENTEN: alle offertes en facturen + pdf-viewer ================= */
+const DOC_ST_OF={concept:['Te versturen','st-muted'],open:['Open','st-contact'],verlopen:['Verlopen','st-spoed'],geaccepteerd:['Geaccepteerd','st-klant'],afgewezen:['Afgewezen','st-verloren']};
+const DOC_ST_EST={draft:['Concept','st-muted'],open:['Verstuurd','st-contact'],late:['Verlopen','st-spoed'],accepted:['Geaccepteerd','st-klant'],rejected:['Afgewezen','st-verloren'],billed:['Gefactureerd','st-klant'],archived:['Gearchiveerd','st-muted']};
+const docPill=([l,c])=>`<span class="pill ${c}">${esc(l)}</span>`;
+function docLijst(){
+  const ids=visIds(),rels=S.rels.filter(r=>ids.has(r.id)),uit=[];
+  const estGekoppeld=new Set();
+  for(const o of visOffers()){
+    if(o.mbEstimateId)estGekoppeld.add(String(o.mbEstimateId));
+    const st=offerStatus(o);const mbE=(S.mbF?.offertes||[]).find(x=>x.id===String(o.mbEstimateId||''));
+    uit.push({key:'o:'+o.id,soort:'offerte',bron:o.mbEstimateId?'moneybird':'crm',nr:o.number||'',titel:o.title||o.type||'Offerte',relId:o.relId,
+      datum:o.sentDate||(o.createdAt||'').slice(0,10),bedrag:(+o.oneoff||0)+(+o.monthly||0),perMaand:+o.monthly||0,
+      pill:mbE?docPill(DOC_ST_EST[mbE.st]||[mbE.st,'st-muted']):docPill(DOC_ST_OF[st]||[st,'st-muted']),
+      offerId:o.id,estId:o.mbEstimateId?String(o.mbEstimateId):'',web:o.mbWeb||''});
+  }
+  if(mbOn()){
+    const cids=S.isAdmin?null:new Set(rels.map(r=>String(r.mbContactId||'')).filter(Boolean));
+    for(const e of S.mbF?.offertes||[]){
+      if(estGekoppeld.has(e.id)||(cids&&!cids.has(e.c)))continue;const r=mbRelByContact(e.c);
+      uit.push({key:'e:'+e.id,soort:'offerte',bron:'moneybird',nr:e.nr||'',titel:'Offerte uit Moneybird',relId:r?.id||'',relNaam:r?'':'Contact in Moneybird',
+        datum:e.d||'',bedrag:e.ex||0,pill:docPill(DOC_ST_EST[e.st]||[e.st,'st-muted']),estId:e.id,web:`https://moneybird.com/${encodeURIComponent(S.mb.administratie_id)}/estimates/${encodeURIComponent(e.id)}`});
+    }
+    for(const f of mbZichtbaar(rels)){const r=mbRelByContact(f.c);
+      uit.push({key:'f:'+f.id,soort:'factuur',bron:'moneybird',nr:f.nr||'',titel:f.ref||(f.nr?'':'Concept'),relId:r?.id||'',relNaam:r?'':'Contact in Moneybird',
+        datum:f.d||'',bedrag:f.in||0,incl:true,open:f.open||0,pill:mbPill(f.st),factId:f.id,web:mbWeb(f)});
+    }
+  }
+  return uit.sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));
+}
+const docRel=d=>d.relId?relName(d.relId):(d.relNaam||'—');
+function viewDocumenten(){
+  const alle=docLijst(),f=S.docF||'alle',q=(S.docQ||'').trim().toLowerCase();
+  const l=alle.filter(d=>(f==='alle'||d.soort===f)&&(!q||[docRel(d),d.nr,d.titel].join(' ').toLowerCase().includes(q)));
+  const nOf=alle.filter(d=>d.soort==='offerte').length,nF=alle.filter(d=>d.soort==='factuur').length;
+  const openF=alle.filter(d=>d.soort==='factuur'&&d.open>0);
+  return `<section class="kpis">
+    <div class="kpi lead"><span class="lbl">Documenten</span><span class="val num">${alle.length}</span><span class="sub">${nOf} offertes · ${nF} facturen</span></div>
+    <div class="kpi"><span class="lbl">Openstaande facturen</span><span class="val num">${openF.length}</span><span class="sub">${fmt(openF.reduce((a,d)=>a+d.open,0))} incl. btw</span></div>
+    <div class="kpi"><span class="lbl">Open offertes</span><span class="val num">${visOffers().filter(o=>o.status==='open').length}</span><span class="sub">wachten op antwoord</span></div></section>
+  <div class="toolbar">${[['alle','Alles'],['offerte','Offertes'],['factuur','Facturen']].map(([k,n])=>`<button class="chip" data-docf="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}
+    <label class="doc-zoek"><span class="sr-only">Zoek in documenten</span><input id="docQ" type="search" placeholder="Zoek op klant of nummer" value="${esc(S.docQ||'')}" autocomplete="off"></label></div>
+  ${!mbOn()&&S.isAdmin?'<p class="muted" style="margin:0;font-size:13px">Facturen verschijnen hier zodra Moneybird gekoppeld is (Instellingen → Koppelingen).</p>':''}
+  <div class="tbl-wrap"><table><thead><tr><th>Document</th><th>Klant</th><th>Datum</th><th class="r">Bedrag</th><th>Status</th><th aria-label="Bekijken"></th></tr></thead><tbody>
+  ${l.length?l.map(d=>`<tr><td><span class="doc-ico ${d.soort}" aria-hidden="true"><svg><use href="#i-offertes"/></svg></span><b>${d.soort==='factuur'?'Factuur':'Offerte'} ${esc(d.nr||'')}</b><div class="muted" style="font-size:12.5px">${[esc(d.titel),d.bron==='moneybird'?'Moneybird':''].filter(Boolean).join(' · ')}</div></td>
+    <td>${d.relId?`<button class="btn link small" data-open="${d.relId}">${esc(docRel(d))}</button>`:esc(docRel(d))}</td><td>${fmtDate(d.datum)}</td>
+    <td class="r num">${fmt(d.bedrag)}${d.perMaand?'<div class="muted" style="font-size:12px">waarvan '+fmt(d.perMaand)+' p/m</div>':''}${d.incl?'<div class="muted" style="font-size:12px">incl. btw</div>':''}</td><td>${d.pill}</td>
+    <td class="r"><button class="btn small primary" data-doc="${esc(d.key)}">Bekijk</button></td></tr>`).join('')
+   :`<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">${alle.length?'Niets gevonden.':'Nog geen offertes of facturen.'}</td></tr>`}</tbody></table></div>`;
+}
+
+/* ---- viewer ---- */
+const pdfC=()=>S.pdfCache||(S.pdfCache={});
+async function docPdf(d){
+  if(pdfC()[d.key])return pdfC()[d.key];
+  let blob;
+  if(d.factId||d.estId){
+    const r=await fnCall(d.factId?{actie:'mb_factuur_pdf',factuur_id:d.factId}:{actie:'mb_offerte_pdf',estimate_id:d.estId});
+    blob=new Blob([Uint8Array.from(atob(r.pdf),c=>c.charCodeAt(0))],{type:'application/pdf'});
+  }else{
+    const o=S.offers.find(x=>x.id===d.offerId);if(!o)throw {message:'Offerte niet gevonden'};
+    if(!window.jspdf)throw {message:'De pdf-maker kon niet laden. Ververs de pagina en probeer het opnieuw.'};
+    const {doc}=await buildPdf(o,0);blob=doc.output('blob');
+  }
+  const naam=`${d.soort==='factuur'?'Factuur':'Offerte'} ${d.nr||''} ${docRel(d)}`.replace(/[^\w\- ]+/g,'').replace(/\s+/g,' ').trim()+'.pdf';
+  return pdfC()[d.key]={url:URL.createObjectURL(blob),naam,blob};
+}
+function docOpen(key){
+  const lijst=docLijst();const i=lijst.findIndex(d=>d.key===key);if(i<0){toast('Document niet gevonden');return}
+  S.docV={lijst,i,laden:true,fout:''};S.docLast=document.activeElement;
+  $('#docBg').hidden=false;$('#docModal').hidden=false;docDraw();docLaad();
+}
+async function docLaad(){const v=S.docV;if(!v)return;const d=v.lijst[v.i];v.laden=true;v.fout='';docDraw();
+  try{await docPdf(d)}catch(e){v.fout=e?.code?mbErr(e):(e?.message||'Kon het document niet openen.')}
+  if(S.docV===v&&v.lijst[v.i]===d){v.laden=false;docDraw()}}
+function docSluit(){S.docV=null;$('#docBg').hidden=true;$('#docModal').hidden=true;S.docLast?.focus?.()}
+function docStap(n){const v=S.docV;if(!v)return;const j=v.i+n;if(j<0||j>=v.lijst.length)return;v.i=j;docLaad()}
+function docDraw(){const v=S.docV,m=$('#docModal');if(!v||!m)return;const d=v.lijst[v.i],p=pdfC()[d.key];
+  m.innerHTML=`<div class="dr-h doc-h"><div style="min-width:0"><h2>${d.soort==='factuur'?'Factuur':'Offerte'} ${esc(d.nr||'')}</h2><p style="margin:2px 0 0;font-size:13px;opacity:.85">${esc(docRel(d))} · ${fmtDate(d.datum)} · ${fmt(d.bedrag)} ${d.pill}</p></div>
+    <div class="doc-acties">
+      <button class="btn small" data-act="docVorige" ${v.i<=0?'disabled':''} aria-label="Vorig document">‹</button><span class="num" style="font-size:13px;opacity:.85">${v.i+1} / ${v.lijst.length}</span><button class="btn small" data-act="docVolgende" ${v.i>=v.lijst.length-1?'disabled':''} aria-label="Volgend document">›</button>
+      ${p?`<a class="btn small" href="${p.url}" download="${esc(p.naam)}">Download</a><a class="btn small" href="${p.url}" target="_blank" rel="noopener">Open groot</a>`:''}
+      ${d.web?`<a class="btn small" href="${esc(d.web)}" target="_blank" rel="noopener">In Moneybird</a>`:''}
+      ${d.relId?`<button class="btn small" data-act="docKlant">Naar klant</button>`:''}
+      <button class="btn small primary" data-act="docSluit">Sluiten</button></div></div>
+    <div class="doc-body">${v.fout?`<div class="doc-leeg"><p>${esc(v.fout)}</p><button class="btn" data-act="docOpnieuw">Opnieuw proberen</button></div>`
+      :v.laden||!p?'<div class="doc-leeg"><div class="doc-spin" aria-hidden="true"></div><p>Document laden…</p></div>'
+      :`<div class="doc-pages" id="docPages" tabindex="0" aria-label="${esc(p.naam)}"><div class="doc-leeg"><div class="doc-spin" aria-hidden="true"></div><p>Pagina's tekenen…</p></div></div>`}</div>`;
+  if(p&&!v.laden&&!v.fout)docTeken(p);
+  if(!m.contains(document.activeElement))m.querySelector('[data-act="docSluit"]')?.focus();
+}
+// pdf.js tekent de pagina's zelf (werkt ook op iPhone); lukt dat niet, dan de pdf-viewer van de browser
+let pdfjsP=null;
+function laadPdfjs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  return pdfjsP||(pdfjsP=new Promise((ok,nee)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(window.pdfjsLib)}catch(e){nee(e)}};
+    sc.onerror=()=>{pdfjsP=null;nee(new Error('pdf.js'))};document.head.appendChild(sc)}))}
+async function docTeken(p){const box=$('#docPages');if(!box)return;const v=S.docV;
+  try{const lib=await laadPdfjs();const pdf=await lib.getDocument({data:new Uint8Array(await p.blob.arrayBuffer())}).promise;
+    if(S.docV!==v||!box.isConnected)return;box.innerHTML='';const breed=Math.min(box.clientWidth-24,900),dpr=Math.min(window.devicePixelRatio||1,2);
+    for(let n=1;n<=pdf.numPages;n++){const pg=await pdf.getPage(n);const vp0=pg.getViewport({scale:1});const sc=breed/vp0.width;const vp=pg.getViewport({scale:sc*dpr});
+      const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width=(vp.width/dpr)+'px';c.className='doc-blad';c.setAttribute('role','img');c.setAttribute('aria-label',`Pagina ${n} van ${pdf.numPages}`);
+      box.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(S.docV!==v)return}}
+  catch(e){if(S.docV===v&&box.isConnected)box.outerHTML=`<iframe class="doc-pdf" src="${p.url}#view=FitH" title="${esc(p.naam)}"></iframe><p class="doc-tip muted">Zie je het document niet? Gebruik <b>Open groot</b> of <b>Download</b>.</p>`}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(b){e.preventDefault();e.stopPropagation();docOpen(b.dataset.doc);return}
+  const f=e.target.closest('[data-docf]');if(f){S.docF=f.dataset.docf;render()}},true);
+document.addEventListener('input',e=>{if(e.target.id==='docQ'){S.docQ=e.target.value;const pos=e.target.selectionStart;render();const i=$('#docQ');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}}});
+document.addEventListener('keydown',e=>{if(!S.docV)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();docSluit()}
+  else if(e.key==='ArrowRight'&&!e.target.closest('input,textarea'))docStap(1);else if(e.key==='ArrowLeft'&&!e.target.closest('input,textarea'))docStap(-1)},true);
+Object.assign(MB_ACTS,{docSluit,docVorige:()=>docStap(-1),docVolgende:()=>docStap(1),docOpnieuw:docLaad,docKlant:()=>{const d=S.docV?.lijst[S.docV.i];docSluit();if(d?.relId){setTab('relaties');openDrawer(d.relId)}}});
 
 (async()=>{
   let caps;try{caps=await bootSaas()}catch(e){console.error(e);showLogin('email','Opstarten mislukt: '+(e?.message||e))}
