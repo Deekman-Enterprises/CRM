@@ -2289,6 +2289,8 @@ function mbErr(e){const c=e?.code;
   if(c==='mb_verlopen')return 'De koppeling met Moneybird is verlopen. Koppel opnieuw bij Instellingen.';
   if(c==='mb_niet_gekoppeld')return e.message||'Moneybird is niet gekoppeld.';
   if(c==='mb_rechten')return 'Moneybird geeft nog geen toegang tot offertes en templates. Koppel Moneybird opnieuw bij Instellingen → Koppelingen.';
+  if(c==='mb_contact_weg')return 'Deze klant staat niet in de gekoppelde Moneybird-administratie. Koppel hem opnieuw via het Moneybird-blok bij de klant.';
+  if(c==='mb_weg')return 'Dit staat niet (meer) in de gekoppelde Moneybird-administratie.';
   if(c==='mb_druk')return 'Moneybird is even druk. Probeer het over een paar minuten opnieuw.';
   if(c==='niet_ingesteld')return e.message||'De Moneybird-koppeling is nog niet ingesteld.';
   if(c==='geen_toegang')return e.message||'Daar heb je geen rechten voor.';
@@ -2329,6 +2331,17 @@ async function mbMaakContact(relId,quiet){const r=relById(relId);if(!r)return nu
     await S.db.doc('relaties/'+relId).update({mbContactId:res.id,mbNaam:res.naam||r.name});
     if(!quiet)toast(`${r.name} staat nu in Moneybird`);return res.id}
   catch(e){toast(mbErr(e));return null}}
+// oude contact-id hoort niet bij de huidige administratie: opnieuw zoeken op e-mail/naam, anders aanmaken
+async function mbHerstelContact(relId){const r=relById(relId);if(!r)return null;
+  await S.db.doc('relaties/'+relId).update({mbContactId:'',mbNaam:''}).catch(()=>{});r.mbContactId='';
+  let c=null;try{const cs=await mbContacten(true);const mails=contactList(r).map(x=>String(x.email||'').toLowerCase()).filter(Boolean);
+    c=cs.find(x=>x.email&&mails.includes(x.email.toLowerCase()))||cs.find(x=>mbNorm(x.naam)&&mbNorm(x.naam)===mbNorm(r.name))}catch(e){}
+  if(c){await S.db.doc('relaties/'+relId).update({mbContactId:c.id,mbNaam:c.naam});r.mbContactId=c.id;return c.id}
+  return mbMaakContact(relId,true)}
+async function mbMetContact(r,fn){const cid=r.mbContactId||await mbMaakContact(r.id,true);if(!cid)throw {message:'Kon de klant niet in Moneybird zetten'};
+  try{return await fn(cid)}catch(e){if(e?.code!=='mb_contact_weg')throw e;
+    const nid=await mbHerstelContact(r.id);if(!nid)throw {message:'Kon de klant niet opnieuw in Moneybird vinden of aanmaken'};
+    toast(`${r.name} opnieuw gekoppeld aan Moneybird`);return fn(nid)}}
 async function mbContacten(force){if(S.mbContacts&&!force)return S.mbContacts;
   const r=await fnCall({actie:'mb_contacten'});S.mbContacts=r.contacten||[];return S.mbContacts}
 async function mbKoppelBestaand(relId,cid){const c=(S.mbContacts||[]).find(x=>x.id===cid);if(!c)return;
@@ -2430,10 +2443,9 @@ async function mbFactuurMaak(){const f=S.mbForm;if(!f)return;const r=relById(f.r
   const schoon=l=>l.filter(x=>+x.prijs).map(x=>({omschrijving:String(x.omschrijving||'').trim()||'Dienst',prijs:+x.prijs,aantal:Math.max(1,+x.aantal||1)}));
   const een=schoon(f.een),maand=schoon(f.maand);if(!een.length&&!maand.length){toast('Vul minstens één regel met een bedrag in');return}
   S.mbBusy='factuur';drawMb();
-  try{const cid=r.mbContactId||await mbMaakContact(r.id,true);if(!cid)throw {message:'Kon de klant niet in Moneybird zetten'};
-    const ok=[];let web='';
-    if(een.length){const res=await fnCall({actie:'mb_factuur',contact_id:cid,regels:een,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,document_style_id:f.stijl||''});ok.push(res.verstuurd?`factuur ${res.nr||''} verstuurd`.replace('  ',' '):'conceptfactuur');web=res.web}
-    if(maand.length){const res=await fnCall({actie:'mb_factuur',contact_id:cid,regels:maand,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,terugkerend:true,document_style_id:f.stijl||''});ok.push('maandfactuur vanaf '+fmtDate(res.start));web=web||res.web}
+  try{const ok=[];let web='';
+    if(een.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:een,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,document_style_id:f.stijl||''}));ok.push(res.verstuurd?`factuur ${res.nr||''} verstuurd`.replace('  ',' '):'conceptfactuur');web=res.web}
+    if(maand.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:maand,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,terugkerend:true,document_style_id:f.stijl||''}));ok.push('maandfactuur vanaf '+fmtDate(res.start));web=web||res.web}
     const txt=`In Moneybird aangemaakt: ${ok.join(' en ')}.`;
     addActFor(r.id,'notitie',txt+(f.ref?` (${f.ref})`:''),{noAi:true}).catch(()=>{});
     if(f.offerId)S.db.doc('offertes/'+f.offerId).update({mbFactuur:{web,op:todayISO()}}).catch(()=>{});
@@ -2526,15 +2538,22 @@ function mbRedrawSend(){if(!S.send)return;const {o,ci}=S.send;const oo={...o,...
 async function mbZorgConcept(){const {o,ci}=S.send;const r=relById(o.relId);const f=S.mbSend||{};
   const cur={...o,...(S.offers.find(x=>x.id===o.id)||{})};
   if(cur.mbEstimateId){
-    if((cur.mbStijl||'')!==(f.stijl||'')){await fnCall({actie:'mb_offerte_stijl',estimate_id:cur.mbEstimateId,document_style_id:f.stijl||''});
-      await S.db.doc('offertes/'+o.id).update({mbStijl:f.stijl||''});S.send.o={...cur,mbStijl:f.stijl||''}}
-    return cur.mbEstimateId}
-  const cid=r.mbContactId||await mbMaakContact(r.id,true);if(!cid)throw {message:'Kon de klant niet in Moneybird zetten'};
-  const res=await fnCall({actie:'mb_offerte',contact_id:cid,regels:mbOfferRegels(o),referentie:o.number||'',tekst:o.note||'',geldig_tot:o.validUntil||'',document_style_id:f.stijl||'',verstuur:false});
+    try{if((cur.mbStijl||'')!==(f.stijl||'')){await fnCall({actie:'mb_offerte_stijl',estimate_id:cur.mbEstimateId,document_style_id:f.stijl||''});
+        await S.db.doc('offertes/'+o.id).update({mbStijl:f.stijl||''});S.send.o={...cur,mbStijl:f.stijl||''}}
+      return cur.mbEstimateId}
+    catch(e){if(e?.code!=='mb_weg')throw e; // offerte stond in een andere administratie: opnieuw aanmaken
+      await S.db.doc('offertes/'+o.id).update({mbEstimateId:'',mbWeb:'',mbNr:''}).catch(()=>{});cur.mbEstimateId=''}}
+  const res=await mbMetContact(r,cid=>fnCall({actie:'mb_offerte',contact_id:cid,regels:mbOfferRegels(o),referentie:o.number||'',tekst:o.note||'',geldig_tot:o.validUntil||'',document_style_id:f.stijl||'',verstuur:false}));
   const upd={mbEstimateId:res.id,mbWeb:res.web,mbNr:res.nr||'',mbStijl:f.stijl||''};
   await S.db.doc('offertes/'+o.id).update(upd);S.send.o={...cur,...upd};return res.id}
+// offerte-actie; staat de offerte niet meer in de gekoppelde administratie, dan één keer opnieuw aanmaken
+async function mbMetOfferte(fn){try{return await fn(await mbZorgConcept())}
+  catch(e){if(e?.code!=='mb_weg')throw e;const o=S.send.o;
+    await S.db.doc('offertes/'+o.id).update({mbEstimateId:'',mbWeb:'',mbNr:''}).catch(()=>{});S.send.o={...o,mbEstimateId:'',mbWeb:'',mbNr:''};
+    const loc=S.offers.find(x=>x.id===o.id);if(loc)loc.mbEstimateId='';
+    return fn(await mbZorgConcept())}}
 async function mbVoorbeeld(){if(!S.send)return;S.mbBusy='pdf';mbRedrawSend();
-  try{const id=await mbZorgConcept();const res=await fnCall({actie:'mb_offerte_pdf',estimate_id:id});
+  try{const res=await mbMetOfferte(id=>fnCall({actie:'mb_offerte_pdf',estimate_id:id}));
     const bytes=Uint8Array.from(atob(res.pdf),ch=>ch.charCodeAt(0));if(S.mbPdf?.url)URL.revokeObjectURL(S.mbPdf.url);
     S.mbPdf={offerId:S.send.o.id,url:URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))};S.mbPdfView='mb'}
   catch(e){toast(mbErr(e))}S.mbBusy=null;mbRedrawSend()}
@@ -2544,7 +2563,7 @@ async function mbOfferteConcept(){if(!S.send)return;S.mbBusy='offerte';mbRedrawS
 async function mbOfferteVerstuur(){if(!S.send)return;const {o,ci}=S.send;const r=relById(o.relId);const c=contactList(r||{})[ci];
   if(!c?.email){toast('Deze contactpersoon heeft geen e-mailadres');return}
   S.mbBusy='offerte';mbRedrawSend();
-  try{const id=await mbZorgConcept();const res=await fnCall({actie:'mb_offerte_verstuur',estimate_id:id,email:c.email});
+  try{const res=await mbMetOfferte(id=>fnCall({actie:'mb_offerte_verstuur',estimate_id:id,email:c.email}));
     if(res.nr)await S.db.doc('offertes/'+o.id).update({mbNr:res.nr}).catch(()=>{});
     S.mbBusy=null;S.mbSend=null;await markSent(true);toast(`Offerte verstuurd via Moneybird naar ${c.email}`);mbSync(true)}
   catch(e){S.mbBusy=null;mbRedrawSend();toast(mbErr(e))}}
