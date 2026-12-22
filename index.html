@@ -401,6 +401,11 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 .uur-oms{min-width:0;overflow-wrap:anywhere}.uur-som{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:14.5px}
 .uur-acts{display:flex;gap:6px;flex-wrap:wrap}.uur-klaar{margin-top:10px;font-size:14px}.uur-klaar summary{cursor:pointer;color:var(--muted)}
 @media (max-width:640px){.inline-add.uren{grid-template-columns:1fr 1fr}.inline-add.uren .w2,.inline-add.uren .btn{grid-column:1/-1}.uur-rij{grid-template-columns:minmax(0,1fr) auto auto 24px;gap:2px 10px}.uur-rij>:first-child{grid-column:1/-1;font-size:12.5px;color:var(--muted)}.btw-knop button{padding:0 9px}}
+.mb-regel .mb-cat{min-width:0;max-width:170px;font-size:13px}
+.cat-tbl tr[data-omzetcat]{cursor:pointer}.cat-tbl tr.actief td{background:var(--gold-soft)}
+.cat-naam{display:block}.cat-balk{display:block;height:5px;margin-top:5px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--w),var(--surface-2) var(--w));max-width:260px}
+.mb-catk{margin:10px 0}
+.mb-inv li:has(.mb-send){display:flex;align-items:center;gap:6px}.mb-inv li:has(.mb-send)>a{flex:1;min-width:0}.mb-send{margin-right:10px;flex:0 0 auto}
 .abo-slot{max-width:520px}.abo-kaart{border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;display:flex;flex-direction:column;gap:6px;text-align:left}.abo-k1{display:flex;justify-content:space-between;gap:10px;font-size:15.5px}.abo-k2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.abo-k2 .ct{flex-basis:100%}.abo-ken.big{font-size:15px;padding:6px 10px}.abo-slot .lg-mono{font-size:26px}
 @media (max-width:640px){.abo-bar{margin:0 16px}}
 .doc-modal{max-width:1100px;display:flex;flex-direction:column}
@@ -432,7 +437,7 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 .mb-part>.btn,.mb-body .btn.link{justify-self:start}
 .mb-form{display:grid;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2)}
 .mb-part{display:grid;gap:6px}
-.mb-regel{display:grid;grid-template-columns:minmax(0,1fr) 70px 120px auto;gap:6px;align-items:center}
+.mb-regel{display:grid;grid-template-columns:minmax(0,1fr) 70px 110px auto auto;gap:6px;align-items:center}
 .mb-match{display:grid;gap:8px;margin-top:6px}
 .mb-kpis{margin-bottom:0}
 .lp-logo{background:#6C3BF4}.lp-sec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2)}.lp-regel{margin:0;font-size:14px}
@@ -440,7 +445,7 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 .mb-step{border-color:var(--gold,var(--accent))}.mb-step .fgrid{grid-template-columns:minmax(0,1fr)}.mb-of{margin:6px 0 0}
 .mb-prev{display:grid;gap:8px}.mb-prev .toolbar{margin:0}.mb-pdf{width:100%;height:min(78vh,900px);border:1px solid var(--line);border-radius:10px;background:#fff}
 .mb-step .mb-radio{display:flex!important;gap:8px;align-items:flex-start;font-size:14px;margin:2px 0;font-weight:400;color:var(--ink)}.mb-step .mb-radio input{margin-top:3px;flex:none;width:auto}
-@media (max-width:560px){.mb-regel{grid-template-columns:1fr 60px 100px auto}.mb-inv a{grid-template-columns:1fr auto auto}.mb-inv .dt{display:none}}
+@media (max-width:560px){.mb-regel{grid-template-columns:60px 90px minmax(0,1fr) auto}.mb-regel>input:first-child{grid-column:1/-1}.mb-regel .mb-cat{max-width:none}.mb-inv a{grid-template-columns:1fr auto auto}.mb-inv .dt{display:none}}
 /* ---- huisstijl & login ---- */
 .logo img{max-height:46px;max-width:190px;object-fit:contain;display:block}
 .logo img.vlak,.logo-prev img.vlak,.lg-logo.vlak{background:#fff;padding:6px 10px;border-radius:9px}
@@ -1775,6 +1780,7 @@ document.addEventListener('click',e=>{
   const lw=t.closest('[data-lweg]');if(lw){lidWeg(lw.dataset.lweg);return}
   if(aboKlik(t))return;
   if(tariefKlik(t))return;
+  if(catKlik(t))return;
   const po=t.closest('[data-popen]');if(po){switchBedrijf(po.dataset.popen);return}
   const pd=t.closest('[data-pdel]');if(pd){pbDelete(pd.dataset.pdel);return}
   const go=t.closest('[data-goto]');if(go){setTab(go.dataset.goto);return}
@@ -1858,6 +1864,7 @@ document.addEventListener('change',e=>{
   if(el.id==='bSwitch'){switchBedrijf(el.value);return}
   if(el.matches('[data-lrol]')){lidRol(el.dataset.lrol,el.value);return}
   if(aboWijzig(el))return;
+  if(catWijzig(el))return;
   if(el.matches('[data-pact]')){pbUpdate(el.dataset.pact,{actief:el.checked});return}
   if(el.matches('[data-plim]')){pbUpdate(el.dataset.plim,{ai_limiet_dag:Math.max(0,+el.value||0)});return}
   if(S.tab==='instellingen'&&bInput(el))return;
@@ -2312,7 +2319,7 @@ const mbAll=()=>Array.isArray(S.mbF?.facturen)?S.mbF.facturen:[];
 const mbTelt=f=>f.st!=='draft'&&f.st!=='uncollectible';
 function mbInv(r){const id=r?.mbContactId;if(!id)return [];return mbAll().filter(f=>f.c===String(id)).sort((a,b)=>(b.d||'').localeCompare(a.d||''))}
 function mbSum(list){const y=String(new Date().getFullYear());let jaar=0,totaal=0,open=0,laat=0,betaaldJaar=0,nLaat=0;
-  list.forEach(f=>{if(!mbTelt(f))return;totaal+=f.ex;if((f.d||'').startsWith(y))jaar+=f.ex;if(f.st==='paid'&&(f.paid||f.d||'').startsWith(y))betaaldJaar+=f.in;
+  list.forEach(f=>{if(!mbTelt(f))return;const ex=exVan(f);totaal+=ex;if((f.d||'').startsWith(y))jaar+=ex;if(f.st==='paid'&&(f.paid||f.d||'').startsWith(y))betaaldJaar+=f.in;
     if(MB_OPEN.includes(f.st))open+=f.open;if(MB_LAAT.includes(f.st)){laat+=f.open;nLaat++}});
   return {jaar,totaal,open,laat,betaaldJaar,nLaat}}
 // facturen die deze gebruiker mag zien: beheerders alles, medewerkers alleen van hun eigen relaties
@@ -2320,7 +2327,7 @@ function mbZichtbaar(rels){if(S.isAdmin)return mbAll();const ids=new Set(rels.ma
 const mbRelByContact=c=>S.rels.find(r=>String(r.mbContactId||'')===String(c));
 const mbBron=()=>S.omzetBron==='mb'&&mbOn()&&!!S.mbF;
 const omzetVan=r=>mbBron()?mbSum(mbInv(r)).totaal:omzet(r);
-const mbMaand=(m,rels)=>mbZichtbaar(rels).filter(f=>mbTelt(f)&&f.d&&ym(f.d)===m).reduce((a,f)=>a+f.ex,0);
+const mbMaand=(m,rels)=>mbZichtbaar(rels).filter(f=>mbTelt(f)&&f.d&&ym(f.d)===m).reduce((a,f)=>a+exVan(f),0);
 
 function mbErr(e){const c=e?.code;
   if(c==='mb_verlopen')return 'De koppeling met Moneybird is verlopen. Koppel opnieuw bij Instellingen.';
@@ -2344,6 +2351,19 @@ async function mbKies(){const id=$('#mbAdm')?.value;if(!id)return;S.mbBusy='kies
 async function mbOntkoppel(){S.mbBusy='uit';render();
   try{await fnCall({actie:'mb_ontkoppel'});S.mbConfirm=false;S.mbMatch=null;S.mbF=null;toast('Moneybird ontkoppeld. Je facturen in Moneybird blijven gewoon bestaan')}
   catch(e){toast(mbErr(e))}S.mbBusy=null;render()}
+// facturen opnieuw ophalen als de laatste update ouder is dan min minuten
+function mbVers(min){if(!mbOn()||S.mbSyncing)return;const t=S.mbF?.bijgewerkt?Date.now()-new Date(S.mbF.bijgewerkt):1e12;if(t>min*6e4&&!(S.mbVersOp&&Date.now()-S.mbVersOp<45e3)){S.mbVersOp=Date.now();mbSync(true)}}
+const mbMail=r=>contactList(r||{}).find(x=>x.email)?.email||'';
+async function mbVerstuurFactuur(id){const f=mbAll().find(x=>x.id===String(id));if(!f)return;const r=mbRelByContact(f.c);const email=mbMail(r);
+  if(!confirm(`Conceptfactuur${f.ref?' "'+f.ref+'"':''} van ${eur2(f.in)} (incl. btw) versturen via Moneybird naar ${email||'het e-mailadres van dit contact in Moneybird'}?`))return;
+  S.mbBusy='send:'+f.id;if(S.openId)drawMb();if(S.docV)docDraw();
+  try{const res=await fnCall({actie:'mb_factuur_verstuur',invoice_id:f.id,email});
+    f.st=res.state||'open';f.nr=res.nr||f.nr;if(res.due)f.due=res.due;if(res.open!=null)f.open=res.open;
+    if(r)addActFor(r.id,'mail',`Factuur ${f.nr||''} verstuurd via Moneybird${email?' naar '+email:''}`.replace('  ',' '),{noAi:true}).catch(()=>{});
+    toast(`Factuur ${f.nr||''} verstuurd${email?' naar '+email:''}`.replace('  ',' '));S.mbBusy=null;mbSync(true)}
+  catch(e){S.mbBusy=null;toast(mbErr(e))}
+  render();if(S.openId)drawMb();
+  if(S.docV){const d=S.docV.lijst[S.docV.i];if(d?.factId===f.id){d.st=f.st;d.nr=f.nr||d.nr;d.pill=mbPill(f.st);if(f.st!=='draft'){delete pdfC()[d.key];docLaad();return}}docDraw()}}
 async function mbSync(quiet){if(S.mbSyncing)return;S.mbSyncing=true;if(!quiet)render();
   try{const r=await fnCall({actie:'mb_sync'});if(!quiet)toast(`${r.aantal} facturen bijgewerkt uit Moneybird`);if(Array.isArray(r.offertes))await mbVerwerkOffertes(r.offertes)}
   catch(e){if(!quiet||e?.code==='mb_verlopen')toast(mbErr(e))}
@@ -2414,6 +2434,7 @@ function mbPanel(){
       ${f?`<div class="mb-mini"><div><small>Facturen</small><b class="num">${mbAll().length}</b></div><div><small>Gefactureerd dit jaar</small><b class="num">${fmt(s.jaar)}</b></div><div><small>Openstaand (incl. btw)</small><b class="num">${fmtR(s.open)}</b></div><div><small>Te laat</small><b class="num ${s.laat?'bad':''}">${fmtR(s.laat)}</b></div></div>`:''}
       <div class="mrow"><button class="btn" data-act="mbSyncNu" ${S.mbSyncing?'disabled':''}>${S.mbSyncing?'Bijwerken…':'Facturen bijwerken'}</button><a class="btn link" href="https://moneybird.com/${esc(S.mb.administratie_id)}" target="_blank" rel="noopener">Open Moneybird</a></div>
       ${!S.mb.scope_v?`<div class="mb-nieuw"><b>Nieuw: offertes via Moneybird en je eigen templates.</b><span class="note">Daarvoor heeft het CRM iets meer toegang nodig. ${adm?'Klik op Opnieuw koppelen en daarna in Moneybird op Toestaan; je instellingen en gekoppelde relaties blijven bewaard.':'Vraag een eigenaar of beheerder om Moneybird opnieuw te koppelen.'}</span>${adm?`<button class="btn small gold" data-act="mbStart" ${busy?'disabled':''}>${busy==='start'?'Doorsturen…':'Opnieuw koppelen'}</button>`:''}</div>`:''}
+      ${catStdPanel()}
       ${adm?`<label class="chk"><input type="checkbox" id="mbAuto" ${S.mb.auto_contact?'checked':''}> Zet een relatie automatisch in Moneybird zodra hij klant wordt</label>`:''}
       ${adm&&S.mb.gewisseld&&Date.now()-new Date(S.mb.gewisseld)<7*864e5?`<p class="note warnx">Je bent overgestapt naar een andere administratie. ${S.mb.gewisseld_relaties?S.mb.gewisseld_relaties+' relaties zijn losgekoppeld van de oude; koppel ze hieronder opnieuw.':'Koppel je relaties hieronder aan de nieuwe administratie.'}</p>`:''}
       ${adm?mbMatchHtml():''}
@@ -2450,8 +2471,9 @@ function drawMb(soft){
   const list=mbInv(r),s=mbSum(list),rec=(S.mbF?.terugkerend||[]).filter(x=>x.c===String(r.mbContactId));
   let h=head+`<div class="mb-mini"><div><small>Gefactureerd dit jaar</small><b class="num">${fmt(s.jaar)}</b></div><div><small>Totaal gefactureerd</small><b class="num">${fmt(s.totaal)}</b></div><div><small>Openstaand (incl. btw)</small><b class="num">${fmtR(s.open)}</b></div><div><small>Te laat</small><b class="num ${s.laat?'bad':''}">${fmtR(s.laat)}</b></div></div>`;
   if(rec.length)h+=`<p class="note">Maandfactuur loopt: ${rec.map(x=>`${fmt(x.ex)} per ${x.freq==='month'?(x.n>1?x.n+' maanden':'maand'):x.freq==='quarter'?'kwartaal':x.freq==='year'?'jaar':x.freq}${x.volgende?', volgende op '+fmtDate(x.volgende):''}`).join(' · ')}</p>`;
-  h+=list.length?`<ul class="mb-inv">${list.slice(0,S.mbAllInv===r.id?100:6).map(f=>`<li><a href="${mbWeb(f)}" target="_blank" rel="noopener" data-doc="f:${esc(f.id)}" title="Bekijk de factuur"><span class="nr">${esc(f.nr||'concept')}</span><span class="dt">${fmtDate(f.d)}</span><span class="num">${S.btwIncl?fmtR(f.in):fmtR(f.ex??f.in/1.21)}</span>${mbPill(f.st)}</a></li>`).join('')}</ul>${list.length>6&&S.mbAllInv!==r.id?`<button type="button" class="btn link small" data-act="mbMeer">Alle ${list.length} facturen</button>`:''}`
+  h+=list.length?`<ul class="mb-inv">${list.slice(0,S.mbAllInv===r.id?100:6).map(f=>`<li><a href="${mbWeb(f)}" target="_blank" rel="noopener" data-doc="f:${esc(f.id)}" title="Bekijk de factuur"><span class="nr">${esc(f.nr||'concept')}</span><span class="dt">${fmtDate(f.d)}</span><span class="num">${S.btwIncl?fmtR(f.in):fmtR(f.ex??f.in/1.21)}</span>${mbPill(f.st)}</a>${f.st==='draft'&&S.canWrite?`<button type="button" class="btn small primary mb-send" data-mbsend="${esc(f.id)}" ${S.mbBusy==='send:'+f.id?'disabled':''}>${S.mbBusy==='send:'+f.id?'Versturen…':'Versturen'}</button>`:''}</li>`).join('')}</ul>${list.length>6&&S.mbAllInv!==r.id?`<button type="button" class="btn link small" data-act="mbMeer">Alle ${list.length} facturen</button>`:''}`
     :`<p class="note">${S.mbF?'Nog geen facturen voor deze klant in Moneybird.':'Facturen worden opgehaald…'}</p>`;
+  h+=catKlantHtml(r);
   if(S.canWrite)h+=S.mbForm?.relId===r.id?mbFormHtml():`<div class="mrow"><button type="button" class="btn small primary" data-act="mbFactuur">Factuur maken</button><button type="button" class="btn link small" data-act="mbLos">Loskoppelen</button></div>`;
   box.innerHTML=h;
 }
@@ -2462,10 +2484,11 @@ function mbFormOpen(relId,offer){const r=relById(relId);if(!r)return;
     een:offer?(+offer.oneoff?[mbOfferRegels({...offer,monthly:0})[0]]:[]):(ms.length?[]:[{omschrijving:'',prijs:'',aantal:1}]),
     maand:offer?(+offer.monthly?[{omschrijving:(offer.title||offer.type||'Dienst')+' – per maand',prijs:+offer.monthly,aantal:1}]:[]):ms};
   if(!S.mbForm.een.length&&!S.mbForm.maand.length)S.mbForm.een=[{omschrijving:'',prijs:'',aantal:1}];
+  [...S.mbForm.een,...S.mbForm.maand].forEach(x=>{if(x.categorie===undefined)x.categorie=catStd(r)});
   S.mbForm.stijl='';drawMb();mbLaadStijlen();setTimeout(()=>$('#mbSec')?.scrollIntoView({behavior:'smooth',block:'nearest'}),40)}
 function mbRegels(k,titel,uitleg){const l=S.mbForm[k];const tot=l.reduce((a,x)=>a+(+x.prijs||0)*(+x.aantal||1),0);
   return `<div class="mb-part"><div class="sec-h"><b>${titel}</b><span class="num muted" id="mbTot_${k}">${tot?fmt2(tot)+' '+btwL():''}</span></div><p class="note">${uitleg}</p>
-    ${l.map((x,i)=>`<div class="mb-regel"><input class="sel" data-mbr="${k}:${i}:omschrijving" value="${esc(x.omschrijving)}" placeholder="Omschrijving" aria-label="Omschrijving"><input class="sel num" type="number" min="0" step="0.25" inputmode="decimal" data-mbr="${k}:${i}:aantal" value="${esc(x.aantal)}" aria-label="Aantal of uren" title="Aantal of uren"><input class="sel num" type="number" step="0.01" inputmode="decimal" data-mbr="${k}:${i}:prijs" value="${esc(x.prijs===''?'':Math.round((+x.prijs)*btwF()*100)/100)}" placeholder="€ ${btwL()}" aria-label="Prijs ${btwL()}"><button type="button" class="btn link small" data-mbrm="${k}:${i}" aria-label="Regel verwijderen">✕</button></div>`).join('')}
+    ${l.map((x,i)=>`<div class="mb-regel"><input class="sel" data-mbr="${k}:${i}:omschrijving" value="${esc(x.omschrijving)}" placeholder="Omschrijving" aria-label="Omschrijving"><input class="sel num" type="number" min="0" step="0.25" inputmode="decimal" data-mbr="${k}:${i}:aantal" value="${esc(x.aantal)}" aria-label="Aantal of uren" title="Aantal of uren"><input class="sel num" type="number" step="0.01" inputmode="decimal" data-mbr="${k}:${i}:prijs" value="${esc(x.prijs===''?'':Math.round((+x.prijs)*btwF()*100)/100)}" placeholder="€ ${btwL()}" aria-label="Prijs ${btwL()}">${catSelect(`data-mbcat="${k}:${i}"`,x.categorie)}<button type="button" class="btn link small" data-mbrm="${k}:${i}" aria-label="Regel verwijderen">✕</button></div>`).join('')}
     <button type="button" class="btn link small" data-mbadd="${k}">+ Regel</button>${k==='een'&&tarief(relById(S.mbForm.relId))?`<button type="button" class="btn link small" data-mbadduur="1">+ Uren (${eur2(tarief(relById(S.mbForm.relId))*btwF())} per uur)</button>`:''}</div>`}
 function mbFormHtml(){const f=S.mbForm;
   return `<div class="mb-form">
@@ -2478,12 +2501,12 @@ function mbFormHtml(){const f=S.mbForm;
     <div class="mrow"><button type="button" class="btn small primary" data-act="mbFactuurMaak" ${S.mbBusy?'disabled':''}>${S.mbBusy==='factuur'?'Bezig…':'Maak in Moneybird'}</button><button type="button" class="btn small" data-act="mbFactuurStop">Annuleren</button></div></div>`}
 async function mbFactuurMaak(){const f=S.mbForm;if(!f)return;const r=relById(f.relId);if(!r)return;
   const incl=!!S.btwIncl;
-  const schoon=l=>l.filter(x=>+x.prijs&&+x.aantal!==0).map(x=>({omschrijving:String(x.omschrijving||'').trim()||'Dienst',prijs:Math.round((+x.prijs)*(incl?1+BTW:1)*100)/100,aantal:Math.round((+x.aantal>0?+x.aantal:1)*100)/100}));
+  const schoon=l=>l.filter(x=>+x.prijs&&+x.aantal!==0).map(x=>({omschrijving:String(x.omschrijving||'').trim()||'Dienst',prijs:Math.round((+x.prijs)*(incl?1+BTW:1)*100)/100,aantal:Math.round((+x.aantal>0?+x.aantal:1)*100)/100,categorie:x.categorie||''}));
   const een=schoon(f.een),maand=schoon(f.maand);if(!een.length&&!maand.length){toast('Vul minstens één regel met een bedrag in');return}
   S.mbBusy='factuur';drawMb();
   try{const ok=[];let web='';
-    if(een.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:een,incl_btw:incl,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,document_style_id:f.stijl||''}));ok.push(res.verstuurd?`factuur ${res.nr||''} verstuurd`.replace('  ',' '):'conceptfactuur');web=res.web}
-    if(maand.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:maand,incl_btw:incl,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,terugkerend:true,document_style_id:f.stijl||''}));ok.push('maandfactuur vanaf '+fmtDate(res.start));web=web||res.web}
+    if(een.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:een,incl_btw:incl,email:mbMail(r),datum:f.datum,referentie:f.ref,verstuur:f.verstuur,document_style_id:f.stijl||''}));ok.push(res.verstuurd?`factuur ${res.nr||''} verstuurd`.replace('  ',' '):'conceptfactuur');web=res.web}
+    if(maand.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:maand,incl_btw:incl,email:mbMail(r),datum:f.datum,referentie:f.ref,verstuur:f.verstuur,terugkerend:true,document_style_id:f.stijl||''}));ok.push('maandfactuur vanaf '+fmtDate(res.start));web=web||res.web}
     const txt=`In Moneybird aangemaakt: ${ok.join(' en ')}.`;
     addActFor(r.id,'notitie',txt+(f.ref?` (${f.ref})`:''),{noAi:true}).catch(()=>{});
     if(f.offerId)S.db.doc('offertes/'+f.offerId).update({mbFactuur:{web,op:todayISO()}}).catch(()=>{});
@@ -2493,19 +2516,19 @@ async function mbFactuurMaak(){const f=S.mbForm;if(!f)return;const r=relById(f.r
 
 /* ---- omzet-overzicht ---- */
 function mbOverzicht(rels){
-  if(!mbOn())return '';
+  if(!mbOn())return '';setTimeout(()=>mbVers(2),0);
   if(!S.mbF)return `<section class="panel"><h2>Moneybird</h2><p class="muted">${S.mbSyncing?'Facturen ophalen uit Moneybird…':'Nog geen facturen opgehaald.'}</p></section>`;
   const l=mbZichtbaar(rels),s=mbSum(l);
   const open=l.filter(f=>MB_OPEN.includes(f.st)).sort((a,b)=>(MB_LAAT.includes(b.st)-MB_LAAT.includes(a.st))||(a.due||'').localeCompare(b.due||''));
-  return `<section class="kpis mb-kpis">
-    <div class="kpi lead"><span class="lbl">Gefactureerd dit jaar</span><span class="val num">${fmt(s.jaar)}</span><span class="sub">${btwL()} · uit Moneybird</span></div>
+  return `${catFilterBalk()}<section class="kpis mb-kpis">
+    <div class="kpi lead"><span class="lbl">Gefactureerd dit jaar${S.omzetCat?' · '+esc(catNaam(S.omzetCat)):''}</span><span class="val num">${fmt(s.jaar)}</span><span class="sub">${btwL()} · uit Moneybird</span></div>
     <div class="kpi"><span class="lbl">Betaald dit jaar</span><span class="val num">${fmtR(s.betaaldJaar)}</span><span class="sub">incl. btw</span></div>
     <div class="kpi"><span class="lbl">Openstaand</span><span class="val num">${fmtR(s.open)}</span><span class="sub">${open.length} factu${open.length===1?'ur':'ren'}</span></div>
     <div class="kpi"><span class="lbl">Te laat</span><span class="val num ${s.laat?'bad':''}">${fmtR(s.laat)}</span><span class="sub">${s.nLaat} factu${s.nLaat===1?'ur':'ren'} over de vervaldatum</span></div></section>
   ${open.length?`<section class="panel"><div class="panel-h"><div><h2>Openstaande facturen</h2><p class="hint">Uit Moneybird, bijgewerkt ${mbWanneer(S.mbF.bijgewerkt)}. Te late facturen staan bovenaan.</p></div><button class="btn small" data-act="mbSyncNu" ${S.mbSyncing?'disabled':''}>${S.mbSyncing?'Bijwerken…':'Bijwerken'}</button></div>
     <div class="tbl-wrap"><table class="compact"><thead><tr><th>Klant</th><th>Factuur</th><th>Datum</th><th>Vervalt</th><th class="r">Open</th><th>Status</th></tr></thead><tbody>
     ${open.slice(0,15).map(f=>{const r=mbRelByContact(f.c);return `<tr ${r?`data-open="${r.id}" tabindex="0"`:''}><td class="co">${esc(r?.name||'Niet gekoppeld contact')}</td><td><a class="mb-a" href="${mbWeb(f)}" target="_blank" rel="noopener">${esc(f.nr||'—')}</a></td><td>${fmtDate(f.d)}</td><td>${fmtDate(f.due)}</td><td class="r num">${fmtR(f.open)}</td><td>${mbPill(f.st)}</td></tr>`}).join('')}
-    </tbody></table></div>${open.length>15?`<p class="note">En nog ${open.length-15} meer in Moneybird.</p>`:''}</section>`:''}`;
+    </tbody></table></div>${open.length>15?`<p class="note">En nog ${open.length-15} meer in Moneybird.</p>`:''}</section>`:''}${catPanel(rels)}`;
 }
 const mbBronToggle=()=>mbOn()&&S.mbF?`<div class="toolbar"><span class="muted" style="font-size:13px">Omzet berekenen uit:</span><button class="chip" data-mbbron="crm" aria-pressed="${!mbBron()}">Contracten in het CRM</button><button class="chip" data-mbbron="mb" aria-pressed="${mbBron()}">Facturen in Moneybird</button></div>`:'';
 
@@ -2516,6 +2539,8 @@ function mbBoot(db){
     if(S.ready){render();if(S.openId)drawMb(1)}},()=>{});
   db.doc('moneybird/facturen').onSnapshot(s=>{S.mbF=s.exists?s.data():null;if(S.ready){render();if(S.openId)drawMb(1)}},()=>{});
   S.omzetBron=LS.get('omzetBron')||'crm';
+  const terug=()=>{if(!document.hidden)mbVers(1)};window.addEventListener('focus',terug);document.addEventListener('visibilitychange',terug);
+  setInterval(()=>{if(!document.hidden&&(['documenten','omzet'].includes(S.tab)||S.openId))mbVers(5)},60000);
   const q=new URLSearchParams(location.search);const st=q.get('mb');
   if(st){const m={ok:'Moneybird is gekoppeld. Je facturen worden opgehaald.',kies:'Bijna klaar: kies hieronder welke Moneybird-administratie je wilt koppelen.',geweigerd:'Je hebt de koppeling in Moneybird niet toegestaan.',
       verlopen:'Het koppelen duurde te lang. Probeer het opnieuw.',geen_administratie:'Je Moneybird-account heeft nog geen administratie.',fout:'Koppelen met Moneybird is mislukt. Probeer het opnieuw.'};
@@ -2524,9 +2549,10 @@ function mbBoot(db){
   document.addEventListener('click',e=>{const t=e.target;
     if(t.closest('a[href^="https://moneybird.com"]')){e.stopPropagation();return}
     const b=t.closest('[data-mbbron]');if(b){S.omzetBron=b.dataset.mbbron;LS.set('omzetBron',S.omzetBron);render();return}
-    if(t.closest('[data-mbadduur]')&&S.mbForm){S.mbForm.een.push({omschrijving:'Werkzaamheden',aantal:1,prijs:tarief(relById(S.mbForm.relId))});drawMb();return}
+    if(t.closest('[data-mbadduur]')&&S.mbForm){const rr=relById(S.mbForm.relId);S.mbForm.een.push({omschrijving:'Werkzaamheden',aantal:1,prijs:tarief(rr),categorie:catStd(rr)});drawMb();return}
+    const sd=t.closest('[data-mbsend]');if(sd){e.preventDefault?.();mbVerstuurFactuur(sd.dataset.mbsend);return}
     const rm=t.closest('[data-mbrm]');if(rm&&S.mbForm){const [k,i]=rm.dataset.mbrm.split(':');S.mbForm[k].splice(+i,1);drawMb();return}
-    const ad=t.closest('[data-mbadd]');if(ad&&S.mbForm){S.mbForm[ad.dataset.mbadd].push({omschrijving:'',prijs:'',aantal:1});drawMb();setTimeout(()=>{const l=[...document.querySelectorAll(`[data-mbr^="${ad.dataset.mbadd}:"][data-mbr$=":omschrijving"]`)].pop();l?.focus()},20);return}
+    const ad=t.closest('[data-mbadd]');if(ad&&S.mbForm){S.mbForm[ad.dataset.mbadd].push({omschrijving:'',prijs:'',aantal:1,categorie:catStd(relById(S.mbForm.relId))});drawMb();setTimeout(()=>{const l=[...document.querySelectorAll(`[data-mbr^="${ad.dataset.mbadd}:"][data-mbr$=":omschrijving"]`)].pop();l?.focus()},20);return}
     const of=t.closest('[data-mbof]');if(of){const o=S.offers.find(x=>x.id===of.dataset.mbof);if(o)mbFormOpen(o.relId,o);return}
   },true);
   document.addEventListener('input',e=>{const el=e.target;
@@ -2548,7 +2574,8 @@ const MB_ACTS={mbStart,mbKies,mbSyncNu:()=>mbSync(false),mbUit:()=>{S.mbConfirm=
 
 /* ---- offertes via Moneybird ---- */
 const MB_EST={draft:'Concept',open:'Verstuurd',late:'Verlopen',accepted:'Geaccepteerd',rejected:'Afgewezen',billed:'Gefactureerd',archived:'Gearchiveerd'};
-function mbOfferRegels(o){const t=o.title||o.type||'Dienst',l=[];
+function mbOfferRegels(o){const l=mbOfferRegels0(o),c=catStd(relById(o.relId));return l.map(x=>({...x,categorie:c}))}
+function mbOfferRegels0(o){const t=o.title||o.type||'Dienst',l=[];
   const uur=+o.uren&&+o.tarief&&Math.abs(o.uren*o.tarief-(+o.oneoff||0))<0.01;
   if(+o.oneoff)l.push(uur?{omschrijving:t+' (uren)',prijs:+o.tarief,aantal:+o.uren}:{omschrijving:t+(+o.monthly?' (eenmalig)':''),prijs:+o.oneoff,aantal:1});
   if(+o.monthly)l.push({omschrijving:(o.type&&o.title?o.type+': ':'')+t+' – per maand',prijs:+o.monthly,aantal:1});return l}
@@ -2696,13 +2723,13 @@ function docLijst(){
     }
     for(const f of mbZichtbaar(rels)){const r=mbRelByContact(f.c);
       uit.push({key:'f:'+f.id,soort:'factuur',bron:'moneybird',nr:f.nr||'',titel:f.ref||(f.nr?'':'Concept'),relId:r?.id||'',relNaam:r?'':'Contact in Moneybird',
-        datum:f.d||'',bedrag:f.ex??((f.in||0)/1.21),open:f.open||0,pill:mbPill(f.st),factId:f.id,web:mbWeb(f)});
+        datum:f.d||'',bedrag:f.ex??((f.in||0)/1.21),open:f.open||0,pill:mbPill(f.st),factId:f.id,st:f.st,web:mbWeb(f)});
     }
   }
   return uit.sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));
 }
 const docRel=d=>d.relId?relName(d.relId):(d.relNaam||'—');
-function viewDocumenten(){
+function viewDocumenten(){setTimeout(()=>mbVers(2),0);
   const alle=docLijst(),f=S.docF||'alle',q=(S.docQ||'').trim().toLowerCase();
   const l=alle.filter(d=>(f==='alle'||d.soort===f)&&(!q||[docRel(d),d.nr,d.titel].join(' ').toLowerCase().includes(q)));
   const nOf=alle.filter(d=>d.soort==='offerte').length,nF=alle.filter(d=>d.soort==='factuur').length;
@@ -2754,7 +2781,8 @@ function docDraw(){const v=S.docV,m=$('#docModal');if(!v||!m)return;const d=v.li
       <button class="btn small" data-act="docVorige" ${v.i<=0?'disabled':''} aria-label="Vorig document">‹</button><span class="num" style="font-size:13px;opacity:.85">${v.i+1} / ${v.lijst.length}</span><button class="btn small" data-act="docVolgende" ${v.i>=v.lijst.length-1?'disabled':''} aria-label="Volgend document">›</button>
       ${p?`<a class="btn small" href="${p.url}" download="${esc(p.naam)}">Download</a><a class="btn small" href="${p.url}" target="_blank" rel="noopener">Open groot</a>`:''}
       ${d.web?`<a class="btn small" href="${esc(d.web)}" target="_blank" rel="noopener">In Moneybird</a>`:''}
-      ${d.relId?`<button class="btn small" data-act="docKlant">Naar klant</button>`:''}
+      ${d.soort==='factuur'&&d.st==='draft'&&S.canWrite?`<button class="btn small gold" data-mbsend="${esc(d.factId)}" ${S.mbBusy==='send:'+d.factId?'disabled':''}>${S.mbBusy==='send:'+d.factId?'Versturen…':'Verstuur naar klant'}</button>`:''}
+      ${d.relId?`<button class="btn small" data-act="docKlant">Open klantkaart</button>`:''}
       <button class="btn small primary" data-act="docSluit">Sluiten</button></div></div>
     <div class="doc-body">${v.fout?`<div class="doc-leeg"><p>${esc(v.fout)}</p><button class="btn" data-act="docOpnieuw">Opnieuw proberen</button></div>`
       :v.laden||!p?'<div class="doc-leeg"><div class="doc-spin" aria-hidden="true"></div><p>Document laden…</p></div>'
@@ -2856,7 +2884,8 @@ async function aboBeheerLaad(){
   const [i,a,f,m]=await Promise.all([SB.from('platform_instellingen').select('waarde').eq('sleutel','facturering').maybeSingle(),
     SB.from('abonnementen').select('*'),SB.from('abonnement_facturen').select('*').neq('status','verwijderd').order('factuurdatum',{ascending:false}).limit(500),
     SB.from('crm_docs').select('bedrijf_id,data').eq('col','instellingen').eq('id','moneybird')]);
-  S.pbAbo={ok:!i.error&&!a.error,fout:i.error?.message||a.error?.message||'',inst:i.data?.waarde||{},abos:a.data||[],fact:f.data||[],mb:(m.data||[]).filter(x=>x.data?.status==='gekoppeld'||x.data?.administratie_id)}}
+  let cats=[];const fb=i.data?.waarde?.factuur_bedrijf;if(fb){try{cats=(await fnCall({actie:'mb_categorieen',bedrijf_id:fb})).categorieen||[]}catch(e){}}
+  S.pbAbo={cats,ok:!i.error&&!a.error,fout:i.error?.message||a.error?.message||'',inst:i.data?.waarde||{},abos:a.data||[],fact:f.data||[],mb:(m.data||[]).filter(x=>x.data?.status==='gekoppeld'||x.data?.administratie_id)}}
 function aboBeheerPanel(){
   const P=S.pbAbo;if(!P)return '<section class="panel"><h2>Facturering</h2><p class="muted">Laden…</p></section>';
   if(!P.ok)return `<section class="panel"><h2>Facturering</h2><p class="hint">Nog niet ingesteld: draai eerst <b>abonnement.sql</b> in Supabase (SQL Editor).</p><p class="note">${esc(P.fout)}</p></section>`;
@@ -2867,6 +2896,7 @@ function aboBeheerPanel(){
     <p class="hint">Na de proefperiode maakt het CRM elke periode een factuur in jouw Moneybird. Moneybird mailt hem met een betalingskenmerk en zet hem op betaald zodra de overboeking binnen is (bank gekoppeld in Moneybird). Elke 6 uur wordt alles gecontroleerd; wie langer dan ${esc(I.slot_dagen??30)} dagen te laat is, gaat op slot.</p>
     <div class="fgrid"><div class="f"><label for="ai_fb">Facturen uit de Moneybird-administratie van</label><select id="ai_fb" class="sel" data-ainst="factuur_bedrijf"><option value="">— kies —</option>${kan.map(k=>`<option value="${esc(k.id)}" ${k.id===I.factuur_bedrijf?'selected':''}>${esc(k.naam)}</option>`).join('')}</select></div>
       ${n('prijs_maand','Prijs per maand (excl. btw)','0.01')}${n('prijs_jaar','Prijs per jaar (excl. btw)','0.01')}${n('prijs_extra','Extra gebruiker per maand','0.01')}
+      ${P.cats?.length?`<div class="f"><label for="ai_cat">Omzetcategorie in Moneybird</label><select id="ai_cat" class="sel" data-ainst="categorie"><option value="">Laat Moneybird kiezen</option>${P.cats.map(c=>`<option value="${esc(c.id)}" ${c.id===String(I.categorie||'')?'selected':''}>${esc(c.naam)}</option>`).join('')}</select></div>`:''}
       ${n('inbegrepen','Gebruikers inbegrepen')}${n('proef_dagen','Proefperiode (dagen)')}${n('slot_dagen','Op slot na … dagen te laat')}</div>
     ${!kan.length?'<p class="note">Koppel eerst Moneybird in je eigen bedrijf (Instellingen → Koppelingen); daarna kun je hem hier kiezen.</p>':''}
     <div class="figs abo-figs"><div class="fg"><b class="num">${P.abos.filter(a=>a.status==='proef').length}</b><span>in proef</span></div><div class="fg"><b class="num">${P.abos.filter(a=>a.status==='actief').length}</b><span>betalend</span></div><div class="fg"><b class="num">${aboEuro(open.reduce((s,f)=>s+(+f.open||0),0))}</b><span>openstaand</span></div><div class="fg"><b class="num ${laat.length?'bad':''}">${laat.length}</b><span>te laat</span></div><div class="fg"><b class="num">${P.abos.filter(a=>a.status==='op_slot').length}</b><span>op slot</span></div></div>
@@ -2893,7 +2923,7 @@ function aboBeheerDetail(){
 async function aboUpd(id,patch){const {error}=await SB.from('abonnementen').update({...patch,updated_at:new Date().toISOString()}).eq('bedrijf_id',id);
   if(error){toast('Opslaan mislukt: '+error.message);return}toast('Opgeslagen');await aboBeheerLaad();render()}
 async function aboInstUpd(k,v){const P=S.pbAbo;const w={...P.inst,[k]:v};const {error}=await SB.from('platform_instellingen').upsert({sleutel:'facturering',waarde:w,updated_at:new Date().toISOString()});
-  if(error){toast('Opslaan mislukt: '+error.message);return}P.inst=w;toast(k==='aan'?(v?'Automatisch factureren staat aan':'Automatisch factureren staat uit'):'Opgeslagen');render()}
+  if(error){toast('Opslaan mislukt: '+error.message);return}P.inst=w;if(k==='factuur_bedrijf'){aboBeheerLaad().then(render)}toast(k==='aan'?(v?'Automatisch factureren staat aan':'Automatisch factureren staat uit'):'Opgeslagen');render()}
 async function aboRunNu(doel){S.aboBezig='run';render();
   try{const r=await fnCall({actie:'abo_run',doel:doel||''});const f=(r.uit||[]).filter(x=>x.factuur).length,er=(r.uit||[]).filter(x=>x.fout);
     S.aboRunTxt=!r.gekoppeld?(r.reden||'Geen Moneybird-administratie gekozen of gekoppeld.')+' Alleen proefperiodes zijn bijgewerkt.':!r.aan?'Automatisch factureren staat uit; alleen proefperiodes en betalingen bijgewerkt.':`${f} ${f===1?'factuur':'facturen'} gemaakt${er.length?', '+er.length+' met een fout ('+er.map(x=>x.bedrijf).join(', ')+')':''}.`;
@@ -2912,7 +2942,7 @@ function aboWijzig(el){
   if(el.matches('[data-aproef]')){aboUpd(el.dataset.aproef,{proef_tot:el.value||null,proef_herinnerd:false});return true}
   if(el.matches('[data-avolg]')){aboUpd(el.dataset.avolg,{volgende_factuur:el.value||null});return true}
   if(el.matches('[data-amail]')){const v=el.value.trim();if(v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){toast('Ongeldig e-mailadres');return true}aboUpd(el.dataset.amail,{factuur_email:v});return true}
-  if(el.matches('[data-ainst]')){const k=el.dataset.ainst;aboInstUpd(k,k==='aan'?el.checked:k==='factuur_bedrijf'?(el.value||null):Math.max(0,+el.value||0));return true}
+  if(el.matches('[data-ainst]')){const k=el.dataset.ainst;aboInstUpd(k,k==='aan'?el.checked:k==='factuur_bedrijf'?(el.value||null):k==='categorie'?el.value:Math.max(0,+el.value||0));return true}
   return false}
 const ABO_ACTS={aboVernieuw:async()=>{S.aboBezig=true;render();await aboLaad(true);S.aboBezig=false;render()},
   aboNaar:()=>{setTab('instellingen');setTimeout(()=>$('#aboPanel')?.scrollIntoView({behavior:'smooth',block:'start'}),80)},
@@ -2977,7 +3007,7 @@ async function urenRm(id){try{await S.db.doc('uren/'+id).delete()}catch(e){toast
 async function urenMarkeer(ids,web){const op=todayISO();for(const id of ids)await S.db.doc('uren/'+id).update({gefactureerd:true,factuurOp:op,factuurWeb:web||''}).catch(()=>{})}
 function urenFactuur(){const r=relById(S.openId);if(!r)return;const open=urenVan(r.id).filter(u=>!u.gefactureerd).sort((a,b)=>(a.datum||'').localeCompare(b.datum||''));if(!open.length)return;
   mbFormOpen(r.id);const f=S.mbForm;if(!f)return;
-  f.een=open.map(u=>({omschrijving:`${fmtDate(u.datum)} – ${u.omschrijving||'Werkzaamheden'}`,aantal:+u.uren,prijs:+u.tarief||tarief(r)}));f.maand=[];
+  f.een=open.map(u=>({omschrijving:`${fmtDate(u.datum)} – ${u.omschrijving||'Werkzaamheden'}`,aantal:+u.uren,prijs:+u.tarief||tarief(r),categorie:catStd(r)}));f.maand=[];
   f.urenIds=open.map(u=>u.id);f.ref=`Uren ${fmtDate(open[0].datum)}${open.length>1?' t/m '+fmtDate(open[open.length-1].datum):''}`;drawMb()}
 async function urenKlaar(){const r=relById(S.openId);if(!r)return;const open=urenVan(r.id).filter(u=>!u.gefactureerd);if(!open.length)return;
   if(!confirm(`${open.length} urenregel${open.length===1?'':'s'} markeren als gefactureerd?`))return;
@@ -2992,6 +3022,49 @@ function tariefKlik(t){
   const rm=t.closest('[data-urm]');if(rm){urenRm(rm.dataset.urm);return true}
   return false}
 const TARIEF_ACTS={tariefSave,addUren,urenFactuur,urenKlaar};
+
+/* ================= OMZETCATEGORIEËN (grootboekrekeningen omzet in Moneybird) ================= */
+const mbCats=()=>Array.isArray(S.mbF?.categorieen)?S.mbF.categorieen:[];
+const catNaam=id=>id==='geen'||!id?'Zonder categorie':(mbCats().find(c=>c.id===String(id))?.naam||'Andere categorie');
+const catStd=r=>String(r?.mbCategorie||S.tarieven?.mbCategorie||'');
+const heeftCats=()=>mbAll().some(f=>f.cat&&Object.keys(f.cat).length);
+// bedrag excl. btw van een factuur, eventueel alleen het deel in de gekozen categorie
+const exVan=f=>S.omzetCat&&S.tab==='omzet'?(+f.cat?.[S.omzetCat]||0):f.ex;
+function catSelect(attr,waarde,leegTxt){const l=mbCats();if(!l.length)return '';
+  return `<select class="sel mb-cat" ${attr} aria-label="Omzetcategorie" title="Omzetcategorie in Moneybird"><option value="">${esc(leegTxt||'Standaard van Moneybird')}</option>${l.map(c=>`<option value="${esc(c.id)}" ${c.id===String(waarde||'')?'selected':''}>${esc(c.naam)}</option>`).join('')}</select>`}
+
+/* ---- Omzet: per categorie + filter ---- */
+function catFilterBalk(){if(!mbBron()||!heeftCats())return '';const ids=new Set();mbAll().forEach(f=>Object.keys(f.cat||{}).forEach(k=>ids.add(k)));
+  const l=[...ids].sort((a,b)=>catNaam(a).localeCompare(catNaam(b),'nl'));
+  return `<div class="toolbar"><span class="muted" style="font-size:13px">Categorie:</span><button class="chip" data-omzetcat="" aria-pressed="${!S.omzetCat}">Alle omzet</button>${l.map(id=>`<button class="chip" data-omzetcat="${esc(id)}" aria-pressed="${S.omzetCat===id}">${esc(catNaam(id))}</button>`).join('')}</div>`}
+function catPanel(rels){
+  if(!mbOn()||!S.mbF)return '';
+  if(!heeftCats())return `<section class="panel"><h2>Omzet per categorie</h2><p class="hint">Klik bij Moneybird op <b>Bijwerken</b> om de omzetcategorieën (zoals je grootboekrekeningen voor omzet) op te halen.</p><div class="mrow"><button class="btn small" data-act="mbSyncNu">Bijwerken</button></div></section>`;
+  const y=String(new Date().getFullYear()),vj=String(+y-1),per={};
+  const zet=(id)=>per[id]||(per[id]={jaar:0,vorig:0,totaal:0,n:new Set(),maand:0});
+  mbZichtbaar(rels).filter(mbTelt).forEach(f=>Object.entries(f.cat||{}).forEach(([id,v])=>{const p=zet(id);p.totaal+=v;if((f.d||'').startsWith(y))p.jaar+=v;if((f.d||'').startsWith(vj))p.vorig+=v;p.n.add(f.id)}));
+  const zicht=new Set(mbZichtbaar(rels).map(f=>f.c));
+  (S.mbF.terugkerend||[]).filter(x=>S.isAdmin||zicht.has(x.c)).forEach(x=>Object.entries(x.cat||{}).forEach(([id,v])=>{const deel=x.freq==='year'?v/12:x.freq==='quarter'?v/3:v/(x.n||1);zet(id).maand+=deel}));
+  const rij=Object.entries(per).sort((a,b)=>b[1].jaar-a[1].jaar||b[1].totaal-a[1].totaal);
+  const max=Math.max(1,...rij.map(([,p])=>p.jaar));const somJ=rij.reduce((a,[,p])=>a+p.jaar,0);
+  const zonder=per.geen||null,ongecat=rij.find(([id])=>/ongecategoriseerd/i.test(catNaam(id)));
+  return `<section class="panel"><div class="panel-h"><div><h2>Omzet per categorie</h2><p class="hint">Uit Moneybird, per omzetcategorie, ${btwL()}. Klik op een categorie om de hele pagina daarop te filteren.</p></div></div>
+    <div class="tbl-wrap"><table class="compact cat-tbl"><thead><tr><th>Categorie</th><th class="r">Dit jaar</th><th class="r">Aandeel</th><th class="r">Vorig jaar</th><th class="r">Terugkerend p/m</th><th class="r">Facturen</th></tr></thead><tbody>
+    ${rij.map(([id,p])=>`<tr data-omzetcat="${esc(id)}" tabindex="0" class="${S.omzetCat===id?'actief':''}"><td><span class="cat-naam">${esc(catNaam(id))}</span><span class="cat-balk" style="--w:${Math.round(p.jaar/max*100)}%"></span></td><td class="r num"><b>${fmt(p.jaar)}</b></td><td class="r num">${somJ?Math.round(p.jaar/somJ*100)+'%':'—'}</td><td class="r num">${fmt(p.vorig)}</td><td class="r num">${p.maand?fmt(p.maand):'—'}</td><td class="r num">${p.n.size}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${ongecat||zonder?`<p class="note">Facturen in <b>${esc(ongecat?catNaam(ongecat[0]):'Zonder categorie')}</b> hebben geen eigen omzetcategorie gekregen. Nieuwe facturen uit het CRM krijgen voortaan de categorie die je per klant of per regel kiest.</p>`:''}</section>`}
+
+/* ---- Instellingen en klant: standaardcategorie ---- */
+function catStdPanel(){if(!S.isAdmin||!mbOn()||!mbCats().length)return '';
+  return `<div class="f" style="margin-top:12px"><label for="catStd">Standaard omzetcategorie voor nieuwe facturen en offertes</label>${catSelect('id="catStd" data-catstd="1"',S.tarieven?.mbCategorie,'Laat Moneybird kiezen')}<p class="note">Per klant kun je een andere categorie kiezen (in het Moneybird-blok bij de klant), en per factuurregel ook.</p></div>`}
+function catKlantHtml(r){if(!mbCats().length)return '';
+  return `<div class="f mb-catk"><label for="catKlant">Omzetcategorie voor deze klant</label>${S.canWrite?catSelect('id="catKlant" data-catklant="'+esc(r.id)+'"',r.mbCategorie,S.tarieven?.mbCategorie?'Standaard: '+catNaam(S.tarieven.mbCategorie):'Laat Moneybird kiezen'):`<input value="${esc(r.mbCategorie?catNaam(r.mbCategorie):'Standaard')}" disabled>`}</div>`}
+function catWijzig(el){
+  if(el.matches('[data-catstd]')){(async()=>{try{await S.db.doc('instellingen/tarieven').set({...(S.tarieven||{}),mbCategorie:el.value,updatedAt:new Date().toISOString()});S.tarieven={...(S.tarieven||{}),mbCategorie:el.value};toast(el.value?'Standaardcategorie: '+catNaam(el.value):'Moneybird kiest de categorie')}catch(e){toast('Opslaan mislukt')}})();return true}
+  if(el.matches('[data-catklant]')){const id=el.dataset.catklant;(async()=>{try{await S.db.doc('relaties/'+id).update({mbCategorie:el.value});toast(el.value?'Omzetcategorie: '+catNaam(el.value):'Standaardcategorie')}catch(e){toast('Opslaan mislukt')}})();return true}
+  if(el.matches('[data-mbcat]')&&S.mbForm){const [k,i]=el.dataset.mbcat.split(':');const x=S.mbForm[k]?.[+i];if(x)x.categorie=el.value;return true}
+  return false}
+function catKlik(t){const c=t.closest('[data-omzetcat]');if(c){S.omzetCat=S.omzetCat===c.dataset.omzetcat&&c.tagName==='TR'?'':c.dataset.omzetcat;render();return true}return false}
 
 (async()=>{
   let caps;try{caps=await bootSaas()}catch(e){console.error(e);showLogin('email','Opstarten mislukt: '+(e?.message||e))}
