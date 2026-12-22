@@ -389,6 +389,18 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
 .abo-warn{margin:10px 0;padding:12px 14px;border-radius:10px;background:light-dark(#FCEAE7,#3D1D19);color:light-dark(#7A2416,#F6C3BA);font-size:14.5px;line-height:1.5}
 .abo-tbl td{vertical-align:top}.abo-cel{min-width:190px}.abo-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.abo-row .sel{min-height:34px;padding:0 8px}
 .abo-cel .ct{margin:4px 0}.bad{color:light-dark(#A8321F,#F29A8B)}.abo-figs{margin:14px 0 6px;flex-wrap:wrap}
+.btw-knop{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex:0 0 auto}
+.btw-knop button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--muted);font:600 13px var(--f-body);cursor:pointer;white-space:nowrap}
+.btw-knop button[aria-pressed="true"]{background:var(--navy);color:var(--side-ink)}
+.dr-h .btw-knop{margin-left:auto}.btw-knop.klein button{min-height:30px;padding:0 10px;font-size:12.5px}
+.btw-knop button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.of-uitleg{grid-column:1/-1;margin:0}
+.inline-add.uren{grid-template-columns:minmax(0,.9fr) minmax(0,.6fr) minmax(0,2fr) auto}
+.uur-lijst{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}
+.uur-rij{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto 28px;gap:10px;align-items:baseline;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.uur-oms{min-width:0;overflow-wrap:anywhere}.uur-som{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:14.5px}
+.uur-acts{display:flex;gap:6px;flex-wrap:wrap}.uur-klaar{margin-top:10px;font-size:14px}.uur-klaar summary{cursor:pointer;color:var(--muted)}
+@media (max-width:640px){.inline-add.uren{grid-template-columns:1fr 1fr}.inline-add.uren .w2,.inline-add.uren .btn{grid-column:1/-1}.uur-rij{grid-template-columns:minmax(0,1fr) auto auto 24px;gap:2px 10px}.uur-rij>:first-child{grid-column:1/-1;font-size:12.5px;color:var(--muted)}.btw-knop button{padding:0 9px}}
 .abo-slot{max-width:520px}.abo-kaart{border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;display:flex;flex-direction:column;gap:6px;text-align:left}.abo-k1{display:flex;justify-content:space-between;gap:10px;font-size:15.5px}.abo-k2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.abo-k2 .ct{flex-basis:100%}.abo-ken.big{font-size:15px;padding:6px 10px}.abo-slot .lg-mono{font-size:26px}
 @media (max-width:640px){.abo-bar{margin:0 16px}}
 .doc-modal{max-width:1100px;display:flex;flex-direction:column}
@@ -511,6 +523,7 @@ tfoot td{font-weight:600;background:var(--surface-2);border-bottom:0}
     <header class="top">
       <h1 id="pageTitle">Vandaag<small id="pageSub"></small></h1>
       <div class="gsearch"><svg><use href="#i-search"/></svg><input id="gq" type="search" autocomplete="off" placeholder="Zoek een relatie of vraag Puls AI" aria-label="Zoeken"><div class="gres" id="gres" hidden></div></div>
+      <div class="btw-knop" id="btwKnop" role="group" aria-label="Bedragen tonen en invoeren"><button type="button" data-btw="0" aria-pressed="true">excl. btw</button><button type="button" data-btw="1" aria-pressed="false">incl. btw</button></div>
       <button class="btn alarm small" id="spoedBtn" hidden></button>
       <button class="btn gold" id="newBtn" hidden>+ <span class="hide-s">Nieuwe relatie</span><span class="show-s">Nieuw</span></button>
     </header>
@@ -553,7 +566,7 @@ const S={db:null,user:null,dl:null,myId:null,me:null,isAdmin:false,canWrite:fals
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0});
-const fmt=n=>eur.format(Math.round(n||0));
+const fmt=n=>eur.format(Math.round((n||0)*(S.btwIncl?1.21:1)));
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const todayISO=()=>iso(new Date());
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
@@ -681,12 +694,12 @@ function viewOverzicht(rels){
 function chart(rels){
   const now=ym(todayISO());const ms=[];for(let i=11;i>=0;i--)ms.push(now-i);
   const vals=ms.map(m=>mbBron()?mbMaand(m,rels):rels.filter(isKlant).reduce((a,r)=>a+svcList(r).reduce((b,s)=>b+svcRev(s,m),0),0));
-  const raw=Math.max(...vals,1);const step=niceStep(raw/4);const top=Math.ceil(raw/step)*step;
+  const bf=S.btwIncl?1.21:1;const raw=Math.max(...vals,1)*bf;const step=niceStep(raw/4);const top=Math.ceil(raw/step)*step;
   const W=640,H=250,L=56,R=8,T=10,B=28,cw=(W-L-R)/12,ph=H-T-B;
   let g='';for(let v=0;v<=top+1e-9;v+=step){const y=T+ph-(v/top)*ph;
     g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y+4}" text-anchor="end">${shortEur(v)}</text>`}
-  const bars=ms.map((m,i)=>{const v=vals[i],h=(v/top)*ph,x=L+i*cw+cw*.18,w=cw*.64,y=T+ph-h;const cur=i===11;
-    return `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,0)}" rx="3" fill="${cur?'var(--accent)':'var(--accent-soft)'}" stroke="var(--accent)" stroke-opacity="${cur?0:.35}"><title>${MONTHS[m%12]} ${Math.floor(m/12)}: ${fmt(v)}</title></rect>
+  const bars=ms.map((m,i)=>{const v=vals[i]*bf,h=(v/top)*ph,x=L+i*cw+cw*.18,w=cw*.64,y=T+ph-h;const cur=i===11;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,0)}" rx="3" fill="${cur?'var(--accent)':'var(--accent-soft)'}" stroke="var(--accent)" stroke-opacity="${cur?0:.35}"><title>${MONTHS[m%12]} ${Math.floor(m/12)}: ${fmtR(v)}</title></rect>
       <text x="${x+w/2}" y="${H-10}" text-anchor="middle" ${cur?'style="fill:var(--ink);font-weight:600"':''}>${MONTHS[m%12]}</text>`}).join('');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Omzet per maand, laatste 12 maanden">${g}${bars}</svg>`;
 }
@@ -840,7 +853,7 @@ function drawDrawer(){
   const ro=!S.canWrite,dis=ro?'disabled':'';
   const opts=(arr,v,empty)=>(empty?`<option value="">${empty}</option>`:'')+arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
   $('#drawer').innerHTML=`
-  <div class="dr-h"><h2>${S.isNew?'Nieuwe relatie':esc(r.name)}</h2><button class="btn small" data-act="close">Sluiten</button></div>
+  <div class="dr-h"><h2>${S.isNew?'Nieuwe relatie':esc(r.name)}</h2>${btwKnopHtml()}<button class="btn small" data-act="close">Sluiten</button></div>
   <form class="dr-b" id="relForm" novalidate onsubmit="return false">
     ${S.isNew?'':`<div class="money"><div><small>${isKlant(r)?'Per maand':'Verwacht per maand'}</small><b class="num">${fmt(isKlant(r)?mrr(r):expected(r))}</b></div><div><small>Klant sinds</small><b class="num">${isKlant(r)&&firstStart(r)?relMonths(r)+' mnd':'—'}</b></div><div><small>Omzet tot nu</small><b class="num">${fmt(omzet(r))}</b></div><div><small>Klantpuls</small>${(k=>k.rh?`${healthChip(k)}<small>${sinceTxt(k)} · ${kpWhen(k)}</small>`:'<b>—</b><small>niet opvolgen</small>')(kpOf(r))}</div></div>`}
     ${!S.isNew&&S.ai?aiBoxHtml():''}
@@ -850,7 +863,8 @@ function drawDrawer(){
       <div class="f"><label for="f_source">Leadbron</label><select id="f_source" ${dis}>${opts(SOURCES,r.source,'Kies een bron')}</select></div>
       <div class="f"><label for="f_stage">Fase</label><select id="f_stage" ${dis}>${STAGES.map(s=>`<option value="${s.k}" ${r.stage===s.k?'selected':''}>${s.l}</option>`).join('')}</select></div>
       <div class="f"><label>Eigenaar</label>${S.isAdmin&&!ro?`<div class="owner-pick"><input id="f_owner" autocomplete="off" value="${esc(nameOf(S.draft.owner))}" aria-label="Eigenaar zoeken"><div class="owner-list" id="ownerList" hidden></div></div>`:`<input value="${esc(nameOf(S.draft.owner))}" disabled>`}</div>
-      <div class="f" id="expBox" ${OPEN.includes(r.stage)?'':'hidden'}><label for="f_expected">Verwachte maandwaarde (€)</label><input id="f_expected" type="number" min="0" step="1" value="${esc(r.expected??r.monthly??'')}" ${dis}></div>
+      <div class="f" id="expBox" ${OPEN.includes(r.stage)?'':'hidden'}><label for="f_expected">Verwachte maandwaarde (€ ${btwL()})</label><input id="f_expected" type="number" min="0" step="1" value="${esc(exIn(r.expected??r.monthly??''))}" ${dis}></div>
+      <div class="f"><label for="f_uurtarief">Uurtarief (€ ${btwL()})</label><input id="f_uurtarief" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(exIn(r.uurtarief))}" placeholder="${+S.tarieven?.uurtarief?'Standaard '+eur2(S.tarieven.uurtarief*btwF()):'Stel een standaard in bij Instellingen'}" ${dis}></div>
       <div class="f"><label for="f_rhythm">Contactritme (Klantpuls)</label><select id="f_rhythm" ${dis}>${RHYTHMS.map(([v,l])=>`<option value="${v}" ${String(r.rhythm??'')===v?'selected':''}>${l}${v===''&&!S.isNew?' – nu elke '+(KP_DEFAULT[r.stage]||0)+' dagen':''}</option>`).join('')}</select></div>
       <div class="f full" id="lostBox" ${r.stage==='verloren'?'':'hidden'}><div class="fgrid">
         <div class="f"><label for="f_lost">Reden van verlies</label><select id="f_lost" ${dis}>${opts(LOST,r.lostReason,'Kies een reden')}</select></div>
@@ -866,10 +880,12 @@ function drawDrawer(){
       <div id="tkBox"></div></section>
     <section class="sec"><div class="sec-h"><h3>Offertes</h3></div>
       ${ro?'':`<div class="inline-add offer"><input class="sel w2" id="o_title" placeholder="Omschrijving, bijv. Nieuwe website + SEO" aria-label="Omschrijving"><select class="sel" id="o_type" aria-label="Dienst">${opts(svcTypes(),svcTypes()[0])}</select>
-        <input class="sel" type="number" min="0" id="o_monthly" placeholder="€ per maand" aria-label="Bedrag per maand"><input class="sel" type="number" min="0" id="o_oneoff" placeholder="€ eenmalig" aria-label="Eenmalig bedrag"><input class="sel" type="date" id="o_valid" value="${addDays(30)}" aria-label="Geldig tot" title="Geldig tot">
+        <input class="sel num" type="number" min="0" step="0.25" inputmode="decimal" id="o_uren" placeholder="Uren" aria-label="Aantal uren" title="Uren × uurtarief vult het eenmalige bedrag"><input class="sel num" type="number" min="0" step="0.01" inputmode="decimal" id="o_tarief" value="${esc(exIn(tarief(r)))}" placeholder="€ per uur" aria-label="Uurtarief ${btwL()}" title="Uurtarief ${btwL()}"><input class="sel" type="number" min="0" step="0.01" id="o_monthly" placeholder="€ per maand ${btwL()}" aria-label="Bedrag per maand ${btwL()}"><input class="sel" type="number" min="0" step="0.01" id="o_oneoff" placeholder="€ eenmalig ${btwL()}" aria-label="Eenmalig bedrag ${btwL()}"><input class="sel" type="date" id="o_valid" value="${addDays(30)}" aria-label="Geldig tot" title="Geldig tot">
+        <p class="note of-uitleg">Vul <b>uren</b> en <b>uurtarief</b> in, dan rekent het CRM het eenmalige bedrag uit. Of vul zelf een bedrag per maand en/of eenmalig in. Alle bedragen ${btwL()}.</p>
         <textarea class="sel w3" id="o_note" rows="2" placeholder="Toelichting voor de klant (optioneel): wat zit erin, planning, voorwaarden" aria-label="Toelichting"></textarea>
         <button type="button" class="btn small primary" data-act="addOffer">Offerte maken</button></div>`}
       <div id="ofBox" class="sec"></div></section>
+    ${urenSecHtml(r,ro)}
     <section class="sec lp-sec" id="lpSec" hidden></section>
     <section class="sec" id="mbSec" hidden></section>
     <section class="sec"><div class="sec-h"><h3>Contactmomenten</h3></div>
@@ -902,8 +918,8 @@ function drawServices(){
   box.innerHTML=S.draft.services.length?S.draft.services.map((s,i)=>{
     return `<div class="rowbox"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b id="s${i}h">${esc(s.type||'Dienst')}</b><span id="s${i}p">${svcPill(s)}</span></div><div class="fgrid">
     <div class="f"><label for="s${i}t">Dienst</label><select id="s${i}t" data-si="${i}" data-k="type" ${dis}>${svcTypes().map(x=>`<option ${x===s.type?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
-    <div class="f"><label for="s${i}m">Per maand (€)</label><input id="s${i}m" type="number" min="0" data-si="${i}" data-k="monthly" value="${esc(s.monthly??'')}" ${dis}></div>
-    <div class="f"><label for="s${i}o">Eenmalig (€)</label><input id="s${i}o" type="number" min="0" data-si="${i}" data-k="oneoff" value="${esc(s.oneoff??'')}" ${dis}></div>
+    <div class="f"><label for="s${i}m">Per maand (€ ${btwL()})</label><input id="s${i}m" type="number" min="0" step="0.01" data-si="${i}" data-k="monthly" value="${esc(exIn(s.monthly))}" ${dis}></div>
+    <div class="f"><label for="s${i}o">Eenmalig (€ ${btwL()})</label><input id="s${i}o" type="number" min="0" step="0.01" data-si="${i}" data-k="oneoff" value="${esc(exIn(s.oneoff))}" ${dis}></div>
     <div class="f"><label for="s${i}z">Omzet tot nu</label><input id="s${i}z" value="${fmt(svcOmzet(s))}" disabled></div>
     <div class="f"><label for="s${i}s">Startdatum</label><input id="s${i}s" type="date" data-si="${i}" data-k="startDate" value="${esc(s.startDate)}" ${dis}></div>
     <div class="f"><label for="s${i}e">Einddatum / verlenging</label><input id="s${i}e" type="date" data-si="${i}" data-k="endDate" value="${esc(s.endDate)}" ${dis}></div>
@@ -915,7 +931,7 @@ function drawSubs(){
     tk.innerHTML=l.length?`<div class="group">${l.map(t=>taskRow(t,true)).join('')}</div>`:'<p class="note">Geen taken.</p>'}
   const of=$('#ofBox');if(of){const l=S.offers.filter(o=>o.relId===S.openId).sort((a,b)=>(b.sentDate||'').localeCompare(a.sentDate||''));
     of.innerHTML=l.length?l.map(o=>{const st=offerStatus(o);return `<div class="offer-row"><div class="top-l"><b>${esc(o.title||o.type)}</b><span class="pill st-${st}">${st[0].toUpperCase()+st.slice(1)}</span></div>
-      <span class="muted num" style="font-size:13px">${esc(o.type)} · ${fmt(o.monthly)}/mnd${o.oneoff?' + '+fmt(o.oneoff)+' eenmalig':''} · ${o.sentDate?'verstuurd '+fmtDate(o.sentDate):'nog niet verstuurd'} · geldig tot ${fmtDate(o.validUntil)}${o.decidedDate?' · besloten '+fmtDate(o.decidedDate):''}</span>
+      <span class="muted num" style="font-size:13px">${esc(o.type)} · ${fmt(o.monthly)}/mnd${o.oneoff?' + '+fmt(o.oneoff)+' eenmalig'+(+o.uren?' ('+nlNum(o.uren)+' uur)':''):''} ${btwL()} · ${o.sentDate?'verstuurd '+fmtDate(o.sentDate):'nog niet verstuurd'} · geldig tot ${fmtDate(o.validUntil)}${o.decidedDate?' · besloten '+fmtDate(o.decidedDate):''}</span>
       ${o.number?`<span class="muted" style="font-size:12px">${esc(o.number)}${o.sentTo?' · verstuurd naar '+esc(o.sentTo):''}</span>`:''}
       <div class="acts">${S.canWrite&&o.status==='concept'?`<button type="button" class="btn small primary" data-send="${o.id}">Versturen</button><button type="button" class="btn link small" data-deloffer="${o.id}">Verwijder</button>`:
         `<button type="button" class="btn small" data-send="${o.id}">Bekijk offerte</button>`}
@@ -924,7 +940,7 @@ function drawSubs(){
       ${S.canWrite&&o.status==='open'?`<button type="button" class="btn small good" data-offer="${o.id}" data-to="geaccepteerd">Geaccepteerd → klant</button><button type="button" class="btn small" data-offer="${o.id}" data-to="afgewezen">Afgewezen</button>`:''}</div></div>`}).join(''):'<p class="note">Geen offertes.</p>'}
   const tl=$('#tl');if(tl){const l=S.acts.filter(a=>a.relId===S.openId).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
     tl.innerHTML=l.length?`<ul class="timeline" style="margin-top:6px">${l.map(a=>`<li><span class="ty">${esc((ACT_TYPES.find(t=>t[0]===a.type)||[0,a.type])[1])}</span><div>${a.ai&&a.ai.niveau!=='normaal'?`<span class="pill st-${a.ai.niveau==='spoed'?'spoed':'hoog'}">AI: ${a.ai.niveau}</span> <span class="ai-note" style="display:inline">${esc(a.ai.reden)}</span>`:''}<div class="tx">${esc(a.text)}</div><div class="by">${fmtDate(a.date)} · ${esc(nameOf(a.author))}</div></div></li>`).join('')}</ul>`:'<p class="note">Nog geen contactmomenten vastgelegd.</p>'}
-  drawMb(1);drawLp();
+  drawMb(1);drawLp();drawUren();
 }
 function wireOwner(){
   const oi=$('#f_owner');if(!oi||!S.user)return;const list=$('#ownerList');
@@ -945,7 +961,7 @@ async function save(){
   const services=S.draft.services.map(s=>({id:s.id,type:s.type||'Overig',monthly:+s.monthly||0,oneoff:+s.oneoff||0,startDate:s.startDate||'',endDate:s.endDate||''}));
   if(stage==='klant')services.forEach(s=>{if(!s.startDate)s.startDate=todayISO()});
   const contacts=S.draft.contacts.map(c=>({name:(c.name||'').trim(),role:(c.role||'').trim(),email:(c.email||'').trim(),phone:(c.phone||'').trim(),birthday:c.birthday||''})).filter(c=>c.name||c.email||c.phone);
-  const body={name,sector:val('f_sector'),source:val('f_source'),stage,expected:+val('f_expected')||0,
+  const body={name,sector:val('f_sector'),source:val('f_source'),stage,expected:inEx(val('f_expected')),uurtarief:inEx(val('f_uurtarief')),
     lostReason:stage==='verloren'?val('f_lost'):'',lostNote:stage==='verloren'?val('f_lostNote'):'',
     contacts,contact:contacts[0]?.name||'',services,notes:$('#f_notes').value,rhythm:val('f_rhythm')===''?'':+val('f_rhythm'),owner:S.draft.owner||null,updatedAt:new Date().toISOString()};
   try{
@@ -966,13 +982,13 @@ async function addTask(){
 async function toggleTask(id,done){try{await S.db.doc('taken/'+id).update({done,doneAt:done?new Date().toISOString():''})}catch(e){toast('Bijwerken mislukt');render()}}
 async function delTask(id){const t=S.tasks.find(x=>x.id===id);try{if(t?.source==='auto')await S.db.doc('taken/'+id).update({done:true,dismissed:true,doneAt:new Date().toISOString()});else await S.db.doc('taken/'+id).delete()}catch(e){toast('Verwijderen mislukt')}}
 async function addOffer(){
-  const monthly=+val('o_monthly')||0,oneoff=+val('o_oneoff')||0;
+  const monthly=inEx(val('o_monthly')),oneoff=inEx(val('o_oneoff')),uren=Math.round((+String(val('o_uren')).replace(',','.')||0)*100)/100,tarief=uren?inEx(val('o_tarief')):0;
   if(!monthly&&!oneoff){$('#o_monthly').focus();toast('Vul een bedrag per maand of eenmalig in');return}
   const y=new Date().getFullYear();const nr=S.offers.filter(o=>(o.number||'').startsWith('OFF-'+y)).length+1;
-  const o={relId:S.openId,number:`OFF-${y}-${String(nr).padStart(3,'0')}`,title:val('o_title'),type:val('o_type'),monthly,oneoff,note:$('#o_note').value.trim(),
+  const o={relId:S.openId,number:`OFF-${y}-${String(nr).padStart(3,'0')}`,title:val('o_title'),type:val('o_type'),monthly,oneoff,...(uren&&tarief?{uren,tarief}:{}),note:$('#o_note').value.trim(),
     sentDate:'',validUntil:val('o_valid'),status:'concept',createdBy:S.myId,createdAt:new Date().toISOString()};
   try{const ref=S.db.collection('offertes').doc();await ref.set(o);
-    ['o_title','o_monthly','o_oneoff','o_note'].forEach(i=>$('#'+i).value='');openSend({id:ref.id,...o})}
+    ['o_title','o_monthly','o_oneoff','o_note','o_uren'].forEach(i=>$('#'+i).value='');openSend({id:ref.id,...o})}
   catch(e){toast('Offerte maken mislukt')}
 }
 async function decideOffer(id,to){
@@ -994,8 +1010,8 @@ function mailText(o,r,c){
   const me=S.me?.name||'';const {m,e}=offerCalc(o);
   const lines=[`Beste ${c?.name?c.name.split(' ')[0]:'heer/mevrouw'},`,'',
     `Zoals besproken stuur ik je hierbij onze offerte${o.title?' voor '+o.title:''}.`,'','In het kort:'];
-  if(m)lines.push(`- ${o.type}: ${fmt(m)} per maand`);
-  if(e)lines.push(`- Eenmalig: ${fmt(e)}`);
+  if(m)lines.push(`- ${o.type}: ${fmtR(m)} per maand`);
+  if(e)lines.push(`- Eenmalig: ${fmtR(e)}${+o.uren?' ('+offUrenTxt(o)+')':''}`);
   lines.push('(alle bedragen excl. 21% btw)','',`De offerte (${o.number}) is geldig tot ${fmtDate(o.validUntil)}. In de bijlage vind je de volledige offerte als PDF.`,'',
     'Akkoord of vragen? Laat het me gerust weten, dan plannen we de volgende stap.','','Met vriendelijke groet,','',me,brandName());
   return lines.join('\n');
@@ -1008,9 +1024,9 @@ function paperHtml(o,r,c){
     <h4 style="margin-top:18px">Offerte${o.title?': '+esc(o.title):''}</h4>
     ${o.note?`<p style="white-space:pre-wrap;margin:8px 0">${esc(o.note)}</p>`:''}
     <table><thead><tr><th>Omschrijving</th><th class="r">Eenmalig</th><th class="r">Per maand</th></tr></thead><tbody>
-      <tr><td>${esc(o.type)}${o.title?' — '+esc(o.title):''}</td><td class="r num">${e?fmt(e):'—'}</td><td class="r num">${m?fmt(m):'—'}</td></tr>
-      <tr><td class="small">Btw 21%</td><td class="r num small">${e?fmt(btwE):'—'}</td><td class="r num small">${m?fmt(btwM):'—'}</td></tr>
-      <tr class="tot"><td>Totaal incl. btw</td><td class="r num">${e?fmt(e+btwE):'—'}</td><td class="r num">${m?fmt(m+btwM):'—'}</td></tr></tbody></table>
+      <tr><td>${esc(o.type)}${o.title?' — '+esc(o.title):''}${+o.uren?`<div class="small">${esc(offUrenTxt(o))}</div>`:''}</td><td class="r num">${e?fmtR(e):'—'}</td><td class="r num">${m?fmtR(m):'—'}</td></tr>
+      <tr><td class="small">Btw 21%</td><td class="r num small">${e?fmtR(btwE):'—'}</td><td class="r num small">${m?fmtR(btwM):'—'}</td></tr>
+      <tr class="tot"><td>Totaal incl. btw</td><td class="r num">${e?fmtR(e+btwE):'—'}</td><td class="r num">${m?fmtR(m+btwM):'—'}</td></tr></tbody></table>
     <p class="small">Maandbedragen worden maandelijks gefactureerd vanaf de start van de dienst. Akkoord? Bevestig dit per e-mail, dan nemen we contact op over de planning.</p>${paperFoot()?`<p class="small" style="border-top:1px solid #E2DED3;padding-top:8px;margin-top:14px">${esc(paperFoot())}</p>`:''}</div>`;
 }
 function openSend(o){
@@ -1070,7 +1086,7 @@ async function buildPdf(oo,cci){
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...ink);
   if(o.note){const ln=doc.splitTextToSize(o.note,170);doc.text(ln,20,y);y+=ln.length*5+4}
   doc.setFillColor(241,239,232);doc.rect(20,y,170,8,'F');doc.setTextColor(...mut);doc.setFontSize(9);doc.text('OMSCHRIJVING',23,y+5.5);doc.text('EENMALIG',150,y+5.5,{align:'right'});doc.text('PER MAAND',187,y+5.5,{align:'right'});y+=14;
-  doc.setTextColor(...ink);doc.setFontSize(10);const desc=doc.splitTextToSize(o.type+(o.title?' — '+o.title:''),105);doc.text(desc,23,y);doc.text(e?eu(e):'—',150,y,{align:'right'});doc.text(m?eu(m):'—',187,y,{align:'right'});y+=desc.length*5+3;
+  doc.setTextColor(...ink);doc.setFontSize(10);const desc=doc.splitTextToSize(o.type+(o.title?' — '+o.title:'')+(+o.uren?' ('+offUrenTxt(o).replace('€','EUR')+')':''),105);doc.text(desc,23,y);doc.text(e?eu(e):'—',150,y,{align:'right'});doc.text(m?eu(m):'—',187,y,{align:'right'});y+=desc.length*5+3;
   doc.setDrawColor(223,227,234);doc.setLineWidth(.3);doc.line(20,y,190,y);y+=6;
   doc.setTextColor(...mut);doc.text('Btw 21%',23,y);doc.text(e?eu(btwE):'—',150,y,{align:'right'});doc.text(m?eu(btwM):'—',187,y,{align:'right'});y+=7;
   doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.text('Totaal incl. btw',23,y);doc.text(e?eu(e+btwE):'—',150,y,{align:'right'});doc.text(m?eu(m+btwM):'—',187,y,{align:'right'});y+=14;
@@ -1151,7 +1167,7 @@ function spoedPanel(){
     :'<p class="muted" style="margin:0">Niets dat nu met spoed moet.</p>'}</section>`;
 }
 function relContext(r){
-  return `Relatie: ${r.name} | fase: ${stageL(r.stage)} | branche: ${r.sector||'-'} | ${isKlant(r)?'lopend '+fmt(mrr(r))+'/mnd':'verwacht '+fmt(expected(r))+'/mnd'} | diensten: ${svcList(r).map(sv=>sv.type+(sv.endDate?' (eind '+sv.endDate+')':'')).join(', ')||'-'}`;
+  return `Relatie: ${r.name} | fase: ${stageL(r.stage)} | branche: ${r.sector||'-'} | ${isKlant(r)?'lopend '+fmtR(mrr(r))+'/mnd':'verwacht '+fmtR(expected(r))+'/mnd'} | diensten: ${svcList(r).map(sv=>sv.type+(sv.endDate?' (eind '+sv.endDate+')':'')).join(', ')||'-'}`;
 }
 function aiRules(){return `Je bent de spoedcontrole in het CRM van ${bedrijfDesc()}. Vandaag is ${todayISO()}.
 Spoed = vandaag actie nodig: klant is boos of dreigt op te zeggen, een product of dienst werkt niet of ligt stil, harde deadline binnen 1-2 dagen, juridisch of betalingsprobleem, of een warme lead die nu op antwoord wacht.
@@ -1490,7 +1506,7 @@ Doel: ${(GOALS.find(g=>g[0]===m.goal)||[0,'bericht'])[1]}.
 Ontvanger: ${c?.name||'onbekend'}${c?.role?' ('+c.role+')':''}.
 ${relContext(r)}
 Recente contactmomenten: ${acts.map(a=>a.date+' '+a.type+': '+a.text.slice(0,240).replace(/\s+/g,' ')).join(' || ')||'geen'}
-Offertes: ${offs.map(o=>`${o.number||''} ${o.title||o.type} ${offerStatus(o)} ${fmt(o.monthly)}/mnd`).join('; ')||'geen'}
+Offertes: ${offs.map(o=>`${o.number||''} ${o.title||o.type} ${offerStatus(o)} ${fmtR(o.monthly)}/mnd`).join('; ')||'geen'}
 Huidig concept (verbeter of vervang):
 <<<
 ${m.body.slice(0,2000)}
@@ -1576,9 +1592,9 @@ function dagSnapshot(){
   const sp=spoedItems().slice(0,8).map(x=>`- [${x.relId}] ${x.relName}: ${x.title} (${x.why})`).join('\n')||'- geen';
   const kp=kpList().filter(x=>x.k.status!=='ok'&&x.k.status!=='later').slice(0,12).map(({r,k})=>`- [${r.id}] ${r.name} (${stageL(r.stage)}): ${sinceTxt(k)}, ritme ${k.rh} dagen, ${kpWhen(k)}`).join('\n')||'- niemand';
   const tk=visTasks().filter(x=>!x.done&&x.due&&x.due<=plusDays(t,1)).slice(0,12).map(x=>`- [${x.relId}] ${relName(x.relId)}: ${x.title} (${dueLabel(x.due)}, ${x.priority||'normaal'}, ${nameOf(x.assignee)})`).join('\n')||'- geen';
-  const of=visOffers().filter(o=>o.status==='open'||o.status==='concept').slice(0,8).map(o=>`- [${o.relId}] ${relName(o.relId)}: ${o.number||''} ${o.title||o.type}, ${offerStatus(o)}, ${fmt(o.monthly)}/mnd, geldig tot ${o.validUntil||'-'}`).join('\n')||'- geen';
+  const of=visOffers().filter(o=>o.status==='open'||o.status==='concept').slice(0,8).map(o=>`- [${o.relId}] ${relName(o.relId)}: ${o.number||''} ${o.title||o.type}, ${offerStatus(o)}, ${fmtR(o.monthly)}/mnd, geldig tot ${o.validUntil||'-'}`).join('\n')||'- geen';
   const mo=moments(7).map(m=>`- [${m.r.id}] ${m.title} – ${m.sub} op ${m.d}`).join('\n')||'- geen';
-  return `Terugkerende omzet: ${fmt(rels.filter(isActive).reduce((a,r)=>a+mrr(r),0))}/mnd. Relaties: ${rels.length}.
+  return `Terugkerende omzet: ${fmtR(rels.filter(isActive).reduce((a,r)=>a+mrr(r),0))}/mnd. Relaties: ${rels.length}.
 Spoed en aandacht:\n${sp}\nKlantpuls (contact nodig of bijna):\n${kp}\nTaken tot en met morgen:\n${tk}\nOpen offertes en concepten:\n${of}\nMomenten komende 7 dagen:\n${mo}`;
 }
 function dagKey(){return 'deekman-crm-dagstart-'+(S.myId||'x')}
@@ -1723,10 +1739,10 @@ async function drawerAI(kind){
   const data=`${relContext(r)}
 Klantpuls: ${k.rh?`${k.hl}, ${sinceTxt(k)}, ritme ${k.rh} dagen`:'niet opvolgen'}
 Contactpersonen: ${contactList(r).map(c=>`${c.name}${c.role?' ('+c.role+')':''}`).join(', ')||'-'}
-Omzet tot nu: ${fmt(omzet(r))}. Bron: ${r.source||'-'}.
+Omzet tot nu: ${fmtR(omzet(r))}. Bron: ${r.source||'-'}.
 Notities: ${(r.notes||'-').slice(0,800)}
 Open taken: ${S.tasks.filter(t=>t.relId===r.id&&!t.done&&!t.dismissed).map(t=>t.title+' ('+(t.due||'-')+')').join('; ')||'-'}
-Offertes: ${S.offers.filter(o=>o.relId===r.id).map(o=>`${o.title||o.type} ${offerStatus(o)} ${fmt(o.monthly)}/mnd`).join('; ')||'-'}
+Offertes: ${S.offers.filter(o=>o.relId===r.id).map(o=>`${o.title||o.type} ${offerStatus(o)} ${fmtR(o.monthly)}/mnd`).join('; ')||'-'}
 Contactmomenten (nieuwste eerst): ${acts.map(a=>a.date+' '+a.type+': '+a.text.slice(0,300).replace(/\s+/g,' ')).join(' || ')||'-'}`;
   const ask={samenvatting:'Vat deze relatie samen in maximaal 5 korte punten: wie het is, wat ze afnemen of willen, hoe de relatie ervoor staat en wat openstaat.',
     gesprek:'Bereid een gesprek met deze relatie voor: doel van het gesprek, 3 punten om naar te vragen, 1 kans voor extra omzet die past bij de gegevens, en waar je op moet letten.',
@@ -1758,6 +1774,7 @@ document.addEventListener('click',e=>{
   const pr=t.closest('[data-preset]');if(pr&&S.bd){const [p,a]=PRESETS[+pr.dataset.preset];S.bd.kleur_primair=p;S.bd.kleur_accent=a;applyBrand(S.bd);render();return}
   const lw=t.closest('[data-lweg]');if(lw){lidWeg(lw.dataset.lweg);return}
   if(aboKlik(t))return;
+  if(tariefKlik(t))return;
   const po=t.closest('[data-popen]');if(po){switchBedrijf(po.dataset.popen);return}
   const pd=t.closest('[data-pdel]');if(pd){pbDelete(pd.dataset.pdel);return}
   const go=t.closest('[data-goto]');if(go){setTab(go.dataset.goto);return}
@@ -1774,7 +1791,7 @@ document.addEventListener('click',e=>{
   const am=t.closest('[data-aimail]');if(am){const [mi,ai]=am.dataset.aimail.split(':').map(Number);const x=S.chat[mi]?.acts?.[ai];if(x)openMail(x.relId,'vrij',null,{subject:x.subject,body:x.body});return}
   const da=t.closest('[data-dai]');if(da){drawerAI(da.dataset.dai);return}
   const a=t.closest('[data-act]');
-  if(a){const k=a.dataset.act;({new:()=>openDrawer(null),close:closeDrawer,save,addTask,addOffer,addAct,exportCsv,exportRel,loadExamples,clearExamples,closeSend,copyMail,markSent,pdf:offerPdf,resendOffer,aiScan,kpSave,kpCancel:()=>{S.kpLog=null;render()},...MB_ACTS,...ABO_ACTS,bSave:saveBrand,bReset:()=>{S.bd=null;applyBrand(S.brand);render()},logoWeg:()=>{S.bd.logo_url='';applyBrand(S.bd);render()},lidAdd,pbAdd,logout,pwOpen:openWachtwoord,pwSluit:sluitWachtwoord,dagstart:runDagstart,
+  if(a){const k=a.dataset.act;({new:()=>openDrawer(null),close:closeDrawer,save,addTask,addOffer,addAct,exportCsv,exportRel,loadExamples,clearExamples,closeSend,copyMail,markSent,pdf:offerPdf,resendOffer,aiScan,kpSave,kpCancel:()=>{S.kpLog=null;render()},...MB_ACTS,...ABO_ACTS,...TARIEF_ACTS,bSave:saveBrand,bReset:()=>{S.bd=null;applyBrand(S.brand);render()},logoWeg:()=>{S.bd.logo_url='';applyBrand(S.bd);render()},lidAdd,pbAdd,logout,pwOpen:openWachtwoord,pwSluit:sluitWachtwoord,dagstart:runDagstart,
     closeMail,mcAi,mcSend,mcCopy,mcLogged:()=>mcLog(''),drMail:()=>{const r=relById(S.openId);if(r)openMail(r.id,goalFor(r))},
     chatSend:()=>{const v=$('#chatIn')?.value;askAI(v)},chatStop:()=>S.chatCtl?.abort(),
     spoedGo:()=>{setTab('vandaag');$('#spoedPanel')?.scrollIntoView({behavior:'smooth',block:'start'})},
@@ -1822,12 +1839,13 @@ $('#sendBg').addEventListener('click',closeSend);
 function onField(e){
   const el=e.target;
   if(el.dataset.ci!==undefined){S.draft.contacts[+el.dataset.ci][el.dataset.k]=el.value;return}
-  if(el.dataset.si!==undefined){S.draft.services[+el.dataset.si][el.dataset.k]=el.value;return}
+  if(el.dataset.si!==undefined){const k=el.dataset.k;S.draft.services[+el.dataset.si][k]=k==='monthly'||k==='oneoff'?(el.value===''?'':inEx(el.value)):el.value;return}
 }
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){S.q=e.target.value;render();return}
   if(S.tab==='instellingen'&&bInput(e.target))return;
   if(e.target.id==='gq'){gsearch(e.target.value);return}
+  if(e.target.id==='o_uren'||e.target.id==='o_tarief'){offUrenReken();return}
   if(e.target.id==='chatIn'){S.chatDraft=e.target.value;return}
   if(e.target.id==='mc_sub'||e.target.id==='mc_body'){keepMail();updMcLink();return}
   if(e.target.id==='sm_sub'||e.target.id==='sm_body'){updateMailLink();return}
@@ -1853,7 +1871,7 @@ document.addEventListener('change',e=>{
   if(el.id==='tDone'){S.taskDone=el.checked;render();return}
   if(el.matches('[data-task]')){toggleTask(el.dataset.task,el.checked);return}
   if(el.id==='f_stage'){$('#expBox').hidden=!OPEN.includes(el.value);$('#lostBox').hidden=el.value!=='verloren';
-    if(el.value==='klant'){$('#svcSec').hidden=false;if(!S.draft.services.length){S.draft.services.push({id:uid(),type:svcTypes()[0],monthly:+val('f_expected')||'',oneoff:'',startDate:todayISO(),endDate:''});drawServices()}}return}
+    if(el.value==='klant'){$('#svcSec').hidden=false;if(!S.draft.services.length){S.draft.services.push({id:uid(),type:svcTypes()[0],monthly:inEx(val('f_expected'))||'',oneoff:'',startDate:todayISO(),endDate:''});drawServices()}}return}
   if(el.dataset.si!==undefined){onField(e);refreshSvc(+el.dataset.si);return}
 });
 function wireDnD(){
@@ -1873,6 +1891,7 @@ const FONTS=['Montserrat','Inter','Poppins','DM Sans','Work Sans','Nunito','Rale
 const PRESETS=[['#12172B','#D9A514'],['#0F3D2E','#7BC47F'],['#1E2A44','#3FA9F5'],['#2B1B3D','#E8467C'],['#111111','#F2C14E'],['#3D2B1F','#D59188'],['#F4F1EA','#1F6FEB'],['#FFFFFF','#E4572E']];
 let SB=null;
 const LS={get(k){try{return JSON.parse(localStorage.getItem('dcrm-'+k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem('dcrm-'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('dcrm-'+k)}catch(e){}}};
+S.btwIncl=LS.get('btwIncl')===true;
 
 /* ---- kleuren ---- */
 function hex(c){c=String(c||'').trim();if(/^#[0-9a-f]{3}$/i.test(c))c='#'+c.slice(1).split('').map(x=>x+x).join('');return /^#[0-9a-f]{6}$/i.test(c)?c.toUpperCase():null}
@@ -2134,6 +2153,7 @@ function viewInstellingen(){
   </section></div>
   <div class="savebar"><span class="note">Wijzigingen zie je meteen als voorbeeld. Ze gelden voor iedereen na opslaan.</span><button class="btn" data-act="bReset">Annuleren</button><button class="btn gold" data-act="bSave">Huisstijl en gegevens opslaan</button></div>
   ${aboPanel()}
+  ${tariefPanel()}
   ${mbPanel()}
   <section class="panel"><div class="panel-h"><div><h2>Team</h2><p class="hint">Wie in het CRM van ${esc(brandName())} mag. Iedereen logt in met een code per mail.</p></div></div>
     <div class="tbl-wrap"><table class="compact"><thead><tr><th>Naam</th><th>E-mail</th><th>Rol</th><th>Status</th><th></th></tr></thead><tbody>
@@ -2391,7 +2411,7 @@ function mbPanel(){
   else if(st==='verlopen'){body=`<p class="note warnx">De koppeling met Moneybird werkt niet meer. Waarschijnlijk is de toegang ingetrokken in Moneybird.</p>${adm?`<div class="mrow"><button class="btn gold" data-act="mbStart" ${busy?'disabled':''}>Opnieuw koppelen</button></div>`:''}`}
   else if(mbOn()){const f=S.mbF;const s=mbSum(mbAll());
     body=`<div class="mb-ok"><span class="mb-dot"></span><div><b>Gekoppeld met ${esc(S.mb.administratie_naam||'Moneybird')}</b><span class="note">${S.mb.door?'door '+esc(S.mb.door)+' · ':''}${f?.bijgewerkt?'facturen bijgewerkt '+mbWanneer(f.bijgewerkt):'facturen nog niet opgehaald'}</span></div></div>
-      ${f?`<div class="mb-mini"><div><small>Facturen</small><b class="num">${mbAll().length}</b></div><div><small>Gefactureerd dit jaar</small><b class="num">${fmt(s.jaar)}</b></div><div><small>Openstaand</small><b class="num">${fmt(s.open)}</b></div><div><small>Te laat</small><b class="num ${s.laat?'bad':''}">${fmt(s.laat)}</b></div></div>`:''}
+      ${f?`<div class="mb-mini"><div><small>Facturen</small><b class="num">${mbAll().length}</b></div><div><small>Gefactureerd dit jaar</small><b class="num">${fmt(s.jaar)}</b></div><div><small>Openstaand (incl. btw)</small><b class="num">${fmtR(s.open)}</b></div><div><small>Te laat</small><b class="num ${s.laat?'bad':''}">${fmtR(s.laat)}</b></div></div>`:''}
       <div class="mrow"><button class="btn" data-act="mbSyncNu" ${S.mbSyncing?'disabled':''}>${S.mbSyncing?'Bijwerken…':'Facturen bijwerken'}</button><a class="btn link" href="https://moneybird.com/${esc(S.mb.administratie_id)}" target="_blank" rel="noopener">Open Moneybird</a></div>
       ${!S.mb.scope_v?`<div class="mb-nieuw"><b>Nieuw: offertes via Moneybird en je eigen templates.</b><span class="note">Daarvoor heeft het CRM iets meer toegang nodig. ${adm?'Klik op Opnieuw koppelen en daarna in Moneybird op Toestaan; je instellingen en gekoppelde relaties blijven bewaard.':'Vraag een eigenaar of beheerder om Moneybird opnieuw te koppelen.'}</span>${adm?`<button class="btn small gold" data-act="mbStart" ${busy?'disabled':''}>${busy==='start'?'Doorsturen…':'Opnieuw koppelen'}</button>`:''}</div>`:''}
       ${adm?`<label class="chk"><input type="checkbox" id="mbAuto" ${S.mb.auto_contact?'checked':''}> Zet een relatie automatisch in Moneybird zodra hij klant wordt</label>`:''}
@@ -2428,9 +2448,9 @@ function drawMb(soft){
       ${S.mbPick===r.id&&S.mbContacts?`<select class="sel" id="mbPickSel"><option value="">Kies een bestaand contact…</option>${S.mbContacts.map(c=>`<option value="${esc(c.id)}">${esc(c.naam||'(zonder naam)')}${c.plaats?' · '+esc(c.plaats):''}</option>`).join('')}</select>`
       :`<button type="button" class="btn small" data-act="mbPick">${S.mbBusy==='pick'?'Ophalen…':'Koppel aan bestaand contact'}</button>`}</div>`:''}`;return}
   const list=mbInv(r),s=mbSum(list),rec=(S.mbF?.terugkerend||[]).filter(x=>x.c===String(r.mbContactId));
-  let h=head+`<div class="mb-mini"><div><small>Gefactureerd dit jaar</small><b class="num">${fmt(s.jaar)}</b></div><div><small>Totaal gefactureerd</small><b class="num">${fmt(s.totaal)}</b></div><div><small>Openstaand</small><b class="num">${fmt(s.open)}</b></div><div><small>Te laat</small><b class="num ${s.laat?'bad':''}">${fmt(s.laat)}</b></div></div>`;
+  let h=head+`<div class="mb-mini"><div><small>Gefactureerd dit jaar</small><b class="num">${fmt(s.jaar)}</b></div><div><small>Totaal gefactureerd</small><b class="num">${fmt(s.totaal)}</b></div><div><small>Openstaand (incl. btw)</small><b class="num">${fmtR(s.open)}</b></div><div><small>Te laat</small><b class="num ${s.laat?'bad':''}">${fmtR(s.laat)}</b></div></div>`;
   if(rec.length)h+=`<p class="note">Maandfactuur loopt: ${rec.map(x=>`${fmt(x.ex)} per ${x.freq==='month'?(x.n>1?x.n+' maanden':'maand'):x.freq==='quarter'?'kwartaal':x.freq==='year'?'jaar':x.freq}${x.volgende?', volgende op '+fmtDate(x.volgende):''}`).join(' · ')}</p>`;
-  h+=list.length?`<ul class="mb-inv">${list.slice(0,S.mbAllInv===r.id?100:6).map(f=>`<li><a href="${mbWeb(f)}" target="_blank" rel="noopener" data-doc="f:${esc(f.id)}" title="Bekijk de factuur"><span class="nr">${esc(f.nr||'concept')}</span><span class="dt">${fmtDate(f.d)}</span><span class="num">${fmt(f.in)}</span>${mbPill(f.st)}</a></li>`).join('')}</ul>${list.length>6&&S.mbAllInv!==r.id?`<button type="button" class="btn link small" data-act="mbMeer">Alle ${list.length} facturen</button>`:''}`
+  h+=list.length?`<ul class="mb-inv">${list.slice(0,S.mbAllInv===r.id?100:6).map(f=>`<li><a href="${mbWeb(f)}" target="_blank" rel="noopener" data-doc="f:${esc(f.id)}" title="Bekijk de factuur"><span class="nr">${esc(f.nr||'concept')}</span><span class="dt">${fmtDate(f.d)}</span><span class="num">${S.btwIncl?fmtR(f.in):fmtR(f.ex??f.in/1.21)}</span>${mbPill(f.st)}</a></li>`).join('')}</ul>${list.length>6&&S.mbAllInv!==r.id?`<button type="button" class="btn link small" data-act="mbMeer">Alle ${list.length} facturen</button>`:''}`
     :`<p class="note">${S.mbF?'Nog geen facturen voor deze klant in Moneybird.':'Facturen worden opgehaald…'}</p>`;
   if(S.canWrite)h+=S.mbForm?.relId===r.id?mbFormHtml():`<div class="mrow"><button type="button" class="btn small primary" data-act="mbFactuur">Factuur maken</button><button type="button" class="btn link small" data-act="mbLos">Loskoppelen</button></div>`;
   box.innerHTML=h;
@@ -2439,14 +2459,14 @@ function mbFormOpen(relId,offer){const r=relById(relId);if(!r)return;
   const heeftRec=(S.mbF?.terugkerend||[]).some(x=>x.c===String(r.mbContactId||''));
   const ms=offer||heeftRec?[]:svcList(r).filter(svcActive).filter(s=>+s.monthly).map(s=>({omschrijving:s.type+' – per maand',prijs:+s.monthly,aantal:1}));
   S.mbForm={relId,offerId:offer?.id||'',ref:offer?.number||'',datum:todayISO(),verstuur:false,
-    een:offer?(+offer.oneoff?[{omschrijving:(offer.title||offer.type||'Dienst')+' (eenmalig)',prijs:+offer.oneoff,aantal:1}]:[]):(ms.length?[]:[{omschrijving:'',prijs:'',aantal:1}]),
+    een:offer?(+offer.oneoff?[mbOfferRegels({...offer,monthly:0})[0]]:[]):(ms.length?[]:[{omschrijving:'',prijs:'',aantal:1}]),
     maand:offer?(+offer.monthly?[{omschrijving:(offer.title||offer.type||'Dienst')+' – per maand',prijs:+offer.monthly,aantal:1}]:[]):ms};
   if(!S.mbForm.een.length&&!S.mbForm.maand.length)S.mbForm.een=[{omschrijving:'',prijs:'',aantal:1}];
   S.mbForm.stijl='';drawMb();mbLaadStijlen();setTimeout(()=>$('#mbSec')?.scrollIntoView({behavior:'smooth',block:'nearest'}),40)}
 function mbRegels(k,titel,uitleg){const l=S.mbForm[k];const tot=l.reduce((a,x)=>a+(+x.prijs||0)*(+x.aantal||1),0);
-  return `<div class="mb-part"><div class="sec-h"><b>${titel}</b><span class="num muted">${tot?fmt(tot)+' excl. btw':''}</span></div><p class="note">${uitleg}</p>
-    ${l.map((x,i)=>`<div class="mb-regel"><input class="sel" data-mbr="${k}:${i}:omschrijving" value="${esc(x.omschrijving)}" placeholder="Omschrijving" aria-label="Omschrijving"><input class="sel num" type="number" min="1" step="1" data-mbr="${k}:${i}:aantal" value="${esc(x.aantal)}" aria-label="Aantal" title="Aantal"><input class="sel num" type="number" step="0.01" data-mbr="${k}:${i}:prijs" value="${esc(x.prijs)}" placeholder="€ excl. btw" aria-label="Prijs excl. btw"><button type="button" class="btn link small" data-mbrm="${k}:${i}" aria-label="Regel verwijderen">✕</button></div>`).join('')}
-    <button type="button" class="btn link small" data-mbadd="${k}">+ Regel</button></div>`}
+  return `<div class="mb-part"><div class="sec-h"><b>${titel}</b><span class="num muted" id="mbTot_${k}">${tot?fmt2(tot)+' '+btwL():''}</span></div><p class="note">${uitleg}</p>
+    ${l.map((x,i)=>`<div class="mb-regel"><input class="sel" data-mbr="${k}:${i}:omschrijving" value="${esc(x.omschrijving)}" placeholder="Omschrijving" aria-label="Omschrijving"><input class="sel num" type="number" min="0" step="0.25" inputmode="decimal" data-mbr="${k}:${i}:aantal" value="${esc(x.aantal)}" aria-label="Aantal of uren" title="Aantal of uren"><input class="sel num" type="number" step="0.01" inputmode="decimal" data-mbr="${k}:${i}:prijs" value="${esc(x.prijs===''?'':Math.round((+x.prijs)*btwF()*100)/100)}" placeholder="€ ${btwL()}" aria-label="Prijs ${btwL()}"><button type="button" class="btn link small" data-mbrm="${k}:${i}" aria-label="Regel verwijderen">✕</button></div>`).join('')}
+    <button type="button" class="btn link small" data-mbadd="${k}">+ Regel</button>${k==='een'&&tarief(relById(S.mbForm.relId))?`<button type="button" class="btn link small" data-mbadduur="1">+ Uren (${eur2(tarief(relById(S.mbForm.relId))*btwF())} per uur)</button>`:''}</div>`}
 function mbFormHtml(){const f=S.mbForm;
   return `<div class="mb-form">
     ${mbRegels('een','Eenmalige factuur','Wordt één factuur, bijvoorbeeld voor de oplevering of een eenmalig bedrag.')}
@@ -2454,18 +2474,20 @@ function mbFormHtml(){const f=S.mbForm;
     <div class="fgrid">${mbStijlSelect('mbStijl',f.stijl)}<div class="f"><label for="mbDatum">Factuurdatum / start</label><input id="mbDatum" type="date" class="sel" data-mbk="datum" value="${esc(f.datum)}"></div>
       <div class="f"><label for="mbRef">Referentie</label><input id="mbRef" class="sel" data-mbk="ref" value="${esc(f.ref)}" placeholder="Bijv. offertenummer"></div></div>
     <label class="chk"><input type="checkbox" data-mbk="verstuur" ${f.verstuur?'checked':''}> Direct naar de klant mailen via Moneybird${(()=>{const c=contactList(relById(f.relId)||{}).find(x=>x.email);return c?' ('+esc(c.email)+')':''})()}</label>
-    <p class="note">Bedragen zijn exclusief btw; Moneybird rekent het standaard btw-tarief van je administratie. De factuur krijgt de opmaak van de gekozen Moneybird-template. Zonder vinkje komt de factuur als concept in Moneybird, zodat je hem daar nog kunt nakijken.</p>
+    <p class="note">Bedragen vul je in ${btwL()} (wissel bovenin met de btw-knop); Moneybird rekent het standaard btw-tarief van je administratie. Aantal mag ook uren zijn, bijv. 2,5. De factuur krijgt de opmaak van de gekozen Moneybird-template. Zonder vinkje komt de factuur als concept in Moneybird, zodat je hem daar nog kunt nakijken.</p>
     <div class="mrow"><button type="button" class="btn small primary" data-act="mbFactuurMaak" ${S.mbBusy?'disabled':''}>${S.mbBusy==='factuur'?'Bezig…':'Maak in Moneybird'}</button><button type="button" class="btn small" data-act="mbFactuurStop">Annuleren</button></div></div>`}
 async function mbFactuurMaak(){const f=S.mbForm;if(!f)return;const r=relById(f.relId);if(!r)return;
-  const schoon=l=>l.filter(x=>+x.prijs).map(x=>({omschrijving:String(x.omschrijving||'').trim()||'Dienst',prijs:+x.prijs,aantal:Math.max(1,+x.aantal||1)}));
+  const incl=!!S.btwIncl;
+  const schoon=l=>l.filter(x=>+x.prijs&&+x.aantal!==0).map(x=>({omschrijving:String(x.omschrijving||'').trim()||'Dienst',prijs:Math.round((+x.prijs)*(incl?1+BTW:1)*100)/100,aantal:Math.round((+x.aantal>0?+x.aantal:1)*100)/100}));
   const een=schoon(f.een),maand=schoon(f.maand);if(!een.length&&!maand.length){toast('Vul minstens één regel met een bedrag in');return}
   S.mbBusy='factuur';drawMb();
   try{const ok=[];let web='';
-    if(een.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:een,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,document_style_id:f.stijl||''}));ok.push(res.verstuurd?`factuur ${res.nr||''} verstuurd`.replace('  ',' '):'conceptfactuur');web=res.web}
-    if(maand.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:maand,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,terugkerend:true,document_style_id:f.stijl||''}));ok.push('maandfactuur vanaf '+fmtDate(res.start));web=web||res.web}
+    if(een.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:een,incl_btw:incl,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,document_style_id:f.stijl||''}));ok.push(res.verstuurd?`factuur ${res.nr||''} verstuurd`.replace('  ',' '):'conceptfactuur');web=res.web}
+    if(maand.length){const res=await mbMetContact(r,cid=>fnCall({actie:'mb_factuur',contact_id:cid,regels:maand,incl_btw:incl,datum:f.datum,referentie:f.ref,verstuur:f.verstuur,terugkerend:true,document_style_id:f.stijl||''}));ok.push('maandfactuur vanaf '+fmtDate(res.start));web=web||res.web}
     const txt=`In Moneybird aangemaakt: ${ok.join(' en ')}.`;
     addActFor(r.id,'notitie',txt+(f.ref?` (${f.ref})`:''),{noAi:true}).catch(()=>{});
     if(f.offerId)S.db.doc('offertes/'+f.offerId).update({mbFactuur:{web,op:todayISO()}}).catch(()=>{});
+    if(f.urenIds?.length)await urenMarkeer(f.urenIds,web);
     S.mbForm=null;S.mbBusy=null;toast(txt);mbSync(true)}
   catch(e){S.mbBusy=null;drawMb();toast(mbErr(e))}}
 
@@ -2476,13 +2498,13 @@ function mbOverzicht(rels){
   const l=mbZichtbaar(rels),s=mbSum(l);
   const open=l.filter(f=>MB_OPEN.includes(f.st)).sort((a,b)=>(MB_LAAT.includes(b.st)-MB_LAAT.includes(a.st))||(a.due||'').localeCompare(b.due||''));
   return `<section class="kpis mb-kpis">
-    <div class="kpi lead"><span class="lbl">Gefactureerd dit jaar</span><span class="val num">${fmt(s.jaar)}</span><span class="sub">excl. btw · uit Moneybird</span></div>
-    <div class="kpi"><span class="lbl">Betaald dit jaar</span><span class="val num">${fmt(s.betaaldJaar)}</span><span class="sub">incl. btw</span></div>
-    <div class="kpi"><span class="lbl">Openstaand</span><span class="val num">${fmt(s.open)}</span><span class="sub">${open.length} factu${open.length===1?'ur':'ren'}</span></div>
-    <div class="kpi"><span class="lbl">Te laat</span><span class="val num ${s.laat?'bad':''}">${fmt(s.laat)}</span><span class="sub">${s.nLaat} factu${s.nLaat===1?'ur':'ren'} over de vervaldatum</span></div></section>
+    <div class="kpi lead"><span class="lbl">Gefactureerd dit jaar</span><span class="val num">${fmt(s.jaar)}</span><span class="sub">${btwL()} · uit Moneybird</span></div>
+    <div class="kpi"><span class="lbl">Betaald dit jaar</span><span class="val num">${fmtR(s.betaaldJaar)}</span><span class="sub">incl. btw</span></div>
+    <div class="kpi"><span class="lbl">Openstaand</span><span class="val num">${fmtR(s.open)}</span><span class="sub">${open.length} factu${open.length===1?'ur':'ren'}</span></div>
+    <div class="kpi"><span class="lbl">Te laat</span><span class="val num ${s.laat?'bad':''}">${fmtR(s.laat)}</span><span class="sub">${s.nLaat} factu${s.nLaat===1?'ur':'ren'} over de vervaldatum</span></div></section>
   ${open.length?`<section class="panel"><div class="panel-h"><div><h2>Openstaande facturen</h2><p class="hint">Uit Moneybird, bijgewerkt ${mbWanneer(S.mbF.bijgewerkt)}. Te late facturen staan bovenaan.</p></div><button class="btn small" data-act="mbSyncNu" ${S.mbSyncing?'disabled':''}>${S.mbSyncing?'Bijwerken…':'Bijwerken'}</button></div>
     <div class="tbl-wrap"><table class="compact"><thead><tr><th>Klant</th><th>Factuur</th><th>Datum</th><th>Vervalt</th><th class="r">Open</th><th>Status</th></tr></thead><tbody>
-    ${open.slice(0,15).map(f=>{const r=mbRelByContact(f.c);return `<tr ${r?`data-open="${r.id}" tabindex="0"`:''}><td class="co">${esc(r?.name||'Niet gekoppeld contact')}</td><td><a class="mb-a" href="${mbWeb(f)}" target="_blank" rel="noopener">${esc(f.nr||'—')}</a></td><td>${fmtDate(f.d)}</td><td>${fmtDate(f.due)}</td><td class="r num">${fmt(f.open)}</td><td>${mbPill(f.st)}</td></tr>`}).join('')}
+    ${open.slice(0,15).map(f=>{const r=mbRelByContact(f.c);return `<tr ${r?`data-open="${r.id}" tabindex="0"`:''}><td class="co">${esc(r?.name||'Niet gekoppeld contact')}</td><td><a class="mb-a" href="${mbWeb(f)}" target="_blank" rel="noopener">${esc(f.nr||'—')}</a></td><td>${fmtDate(f.d)}</td><td>${fmtDate(f.due)}</td><td class="r num">${fmtR(f.open)}</td><td>${mbPill(f.st)}</td></tr>`}).join('')}
     </tbody></table></div>${open.length>15?`<p class="note">En nog ${open.length-15} meer in Moneybird.</p>`:''}</section>`:''}`;
 }
 const mbBronToggle=()=>mbOn()&&S.mbF?`<div class="toolbar"><span class="muted" style="font-size:13px">Omzet berekenen uit:</span><button class="chip" data-mbbron="crm" aria-pressed="${!mbBron()}">Contracten in het CRM</button><button class="chip" data-mbbron="mb" aria-pressed="${mbBron()}">Facturen in Moneybird</button></div>`:'';
@@ -2502,12 +2524,14 @@ function mbBoot(db){
   document.addEventListener('click',e=>{const t=e.target;
     if(t.closest('a[href^="https://moneybird.com"]')){e.stopPropagation();return}
     const b=t.closest('[data-mbbron]');if(b){S.omzetBron=b.dataset.mbbron;LS.set('omzetBron',S.omzetBron);render();return}
+    if(t.closest('[data-mbadduur]')&&S.mbForm){S.mbForm.een.push({omschrijving:'Werkzaamheden',aantal:1,prijs:tarief(relById(S.mbForm.relId))});drawMb();return}
     const rm=t.closest('[data-mbrm]');if(rm&&S.mbForm){const [k,i]=rm.dataset.mbrm.split(':');S.mbForm[k].splice(+i,1);drawMb();return}
     const ad=t.closest('[data-mbadd]');if(ad&&S.mbForm){S.mbForm[ad.dataset.mbadd].push({omschrijving:'',prijs:'',aantal:1});drawMb();setTimeout(()=>{const l=[...document.querySelectorAll(`[data-mbr^="${ad.dataset.mbadd}:"][data-mbr$=":omschrijving"]`)].pop();l?.focus()},20);return}
     const of=t.closest('[data-mbof]');if(of){const o=S.offers.find(x=>x.id===of.dataset.mbof);if(o)mbFormOpen(o.relId,o);return}
   },true);
   document.addEventListener('input',e=>{const el=e.target;
-    if(el.matches('[data-mbr]')&&S.mbForm){const [k,i,f]=el.dataset.mbr.split(':');if(S.mbForm[k]?.[+i])S.mbForm[k][+i][f]=el.value;return}
+    if(el.matches('[data-mbr]')&&S.mbForm){const [k,i,f]=el.dataset.mbr.split(':');const x=S.mbForm[k]?.[+i];if(x){x[f]=f==='prijs'?(el.value===''?'':(+el.value)/btwF()):el.value;
+      const tot=S.mbForm[k].reduce((a,y)=>a+(+y.prijs||0)*(+y.aantal||1),0);const te=$('#mbTot_'+k);if(te)te.textContent=tot?fmt2(tot)+' '+btwL():''}return}
     if(el.matches('[data-mbk]')&&S.mbForm){S.mbForm[el.dataset.mbk]=el.type==='checkbox'?el.checked:el.value;return}},true);
   document.addEventListener('change',e=>{const el=e.target;
     if(el.id==='mbAuto'){mbSetAuto(el.checked);return}
@@ -2525,7 +2549,8 @@ const MB_ACTS={mbStart,mbKies,mbSyncNu:()=>mbSync(false),mbUit:()=>{S.mbConfirm=
 /* ---- offertes via Moneybird ---- */
 const MB_EST={draft:'Concept',open:'Verstuurd',late:'Verlopen',accepted:'Geaccepteerd',rejected:'Afgewezen',billed:'Gefactureerd',archived:'Gearchiveerd'};
 function mbOfferRegels(o){const t=o.title||o.type||'Dienst',l=[];
-  if(+o.oneoff)l.push({omschrijving:t+(+o.monthly?' (eenmalig)':''),prijs:+o.oneoff,aantal:1});
+  const uur=+o.uren&&+o.tarief&&Math.abs(o.uren*o.tarief-(+o.oneoff||0))<0.01;
+  if(+o.oneoff)l.push(uur?{omschrijving:t+' (uren)',prijs:+o.tarief,aantal:+o.uren}:{omschrijving:t+(+o.monthly?' (eenmalig)':''),prijs:+o.oneoff,aantal:1});
   if(+o.monthly)l.push({omschrijving:(o.type&&o.title?o.type+': ':'')+t+' – per maand',prijs:+o.monthly,aantal:1});return l}
 function mbSendStep(o,r,c){
   if(!mbOn())return '';
@@ -2671,7 +2696,7 @@ function docLijst(){
     }
     for(const f of mbZichtbaar(rels)){const r=mbRelByContact(f.c);
       uit.push({key:'f:'+f.id,soort:'factuur',bron:'moneybird',nr:f.nr||'',titel:f.ref||(f.nr?'':'Concept'),relId:r?.id||'',relNaam:r?'':'Contact in Moneybird',
-        datum:f.d||'',bedrag:f.in||0,incl:true,open:f.open||0,pill:mbPill(f.st),factId:f.id,web:mbWeb(f)});
+        datum:f.d||'',bedrag:f.ex??((f.in||0)/1.21),open:f.open||0,pill:mbPill(f.st),factId:f.id,web:mbWeb(f)});
     }
   }
   return uit.sort((a,b)=>(b.datum||'').localeCompare(a.datum||''));
@@ -2684,7 +2709,7 @@ function viewDocumenten(){
   const openF=alle.filter(d=>d.soort==='factuur'&&d.open>0);
   return `<section class="kpis">
     <div class="kpi lead"><span class="lbl">Documenten</span><span class="val num">${alle.length}</span><span class="sub">${nOf} offertes · ${nF} facturen</span></div>
-    <div class="kpi"><span class="lbl">Openstaande facturen</span><span class="val num">${openF.length}</span><span class="sub">${fmt(openF.reduce((a,d)=>a+d.open,0))} incl. btw</span></div>
+    <div class="kpi"><span class="lbl">Openstaande facturen</span><span class="val num">${openF.length}</span><span class="sub">${fmtR(openF.reduce((a,d)=>a+d.open,0))} incl. btw</span></div>
     <div class="kpi"><span class="lbl">Open offertes</span><span class="val num">${visOffers().filter(o=>o.status==='open').length}</span><span class="sub">wachten op antwoord</span></div></section>
   <div class="toolbar">${[['alle','Alles'],['offerte','Offertes'],['factuur','Facturen']].map(([k,n])=>`<button class="chip" data-docf="${k}" aria-pressed="${f===k}">${n}</button>`).join('')}
     <label class="doc-zoek"><span class="sr-only">Zoek in documenten</span><input id="docQ" type="search" placeholder="Zoek op klant of nummer" value="${esc(S.docQ||'')}" autocomplete="off"></label></div>
@@ -2871,7 +2896,7 @@ async function aboInstUpd(k,v){const P=S.pbAbo;const w={...P.inst,[k]:v};const {
   if(error){toast('Opslaan mislukt: '+error.message);return}P.inst=w;toast(k==='aan'?(v?'Automatisch factureren staat aan':'Automatisch factureren staat uit'):'Opgeslagen');render()}
 async function aboRunNu(doel){S.aboBezig='run';render();
   try{const r=await fnCall({actie:'abo_run',doel:doel||''});const f=(r.uit||[]).filter(x=>x.factuur).length,er=(r.uit||[]).filter(x=>x.fout);
-    S.aboRunTxt=!r.gekoppeld?'Geen Moneybird-administratie gekozen of gekoppeld; alleen proefperiodes bijgewerkt.':!r.aan?'Automatisch factureren staat uit; alleen proefperiodes en betalingen bijgewerkt.':`${f} ${f===1?'factuur':'facturen'} gemaakt${er.length?', '+er.length+' met een fout ('+er.map(x=>x.bedrijf).join(', ')+')':''}.`;
+    S.aboRunTxt=!r.gekoppeld?(r.reden||'Geen Moneybird-administratie gekozen of gekoppeld.')+' Alleen proefperiodes zijn bijgewerkt.':!r.aan?'Automatisch factureren staat uit; alleen proefperiodes en betalingen bijgewerkt.':`${f} ${f===1?'factuur':'facturen'} gemaakt${er.length?', '+er.length+' met een fout ('+er.map(x=>x.bedrijf).join(', ')+')':''}.`;
     toast(S.aboRunTxt)}catch(e){toast('Mislukt: '+(e.message||e.code))}
   S.aboBezig=null;await aboBeheerLaad();render()}
 function aboKlik(t){
@@ -2893,6 +2918,81 @@ const ABO_ACTS={aboVernieuw:async()=>{S.aboBezig=true;render();await aboLaad(tru
   aboNaar:()=>{setTab('instellingen');setTimeout(()=>$('#aboPanel')?.scrollIntoView({behavior:'smooth',block:'start'}),80)},
   aboRunNu:()=>aboRunNu('')};
 
+/* ================= UURTARIEF, UREN EN BTW-KNOP ================= */
+// Alle bedragen worden excl. btw opgeslagen. De btw-knop bovenin bepaalt hoe ze getoond en ingevoerd worden.
+const fmtR=n=>eur.format(Math.round(n||0));                       // vast bedrag, zonder knop
+const eur2=n=>new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(+n||0);
+const btwF=()=>S.btwIncl?1+BTW:1;
+const btwL=()=>S.btwIncl?'incl. btw':'excl. btw';
+const fmt2=n=>eur2((+n||0)*btwF());                               // met centen, volgt de knop
+const nlNum=n=>(+n||0).toLocaleString('nl-NL',{maximumFractionDigits:2});
+// invoer: getypt in de stand van de knop → excl. btw (afgerond op centen); en terug voor in een invoerveld
+const inEx=v=>v===''||v==null?0:Math.round((+String(v).replace(',','.')||0)/btwF()*100)/100;
+const exIn=v=>v===''||v==null||!+v?'':Math.round((+v)*btwF()*100)/100;
+const tarief=r=>+r?.uurtarief||+S.tarieven?.uurtarief||0;
+
+function btwWissel(incl){S.btwIncl=!!incl;LS.set('btwIncl',S.btwIncl);btwKnop();
+  if(S.mbForm)drawMb();render();if(!$('#drawer').hidden&&S.openId){const box=$('#drawer');const sc=box.scrollTop;drawDrawer();drawSubs();box.scrollTop=sc}
+  toast(S.btwIncl?'Bedragen nu inclusief btw':'Bedragen nu exclusief btw')}
+function btwKnop(){document.querySelectorAll('.btw-knop [data-btw]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.btw==='1')===!!S.btwIncl)))}
+const btwKnopHtml=()=>`<div class="btw-knop klein" role="group" aria-label="Bedragen tonen en invoeren"><button type="button" data-btw="0" aria-pressed="${!S.btwIncl}">excl. btw</button><button type="button" data-btw="1" aria-pressed="${!!S.btwIncl}">incl. btw</button></div>`;
+
+/* ---- Instellingen: standaard uurtarief ---- */
+function tariefPanel(){if(!S.isAdmin)return '';const t=S.tarieven||{};
+  return `<section class="panel" id="tariefPanel"><div class="sec-h"><h2>Uurtarief</h2></div>
+    <p class="hint">Het standaard uurtarief voor uren, offertes en facturen. Per klant kun je een ander tarief invullen (bij de klant, onder Relatie).</p>
+    <div class="fgrid"><div class="f"><label for="tf_uur">Standaard uurtarief (€ ${btwL()})</label><input id="tf_uur" class="num" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(exIn(t.uurtarief))}" placeholder="Bijv. ${S.btwIncl?'102,85':'85'}"></div>
+      <div class="f"><label>Btw-tarief</label><input value="21%" disabled></div></div>
+    <p class="note">Met de knop <b>excl. btw / incl. btw</b> bovenin wissel je in het hele CRM hoe bedragen getoond en ingevoerd worden. Opgeslagen wordt altijd het bedrag excl. btw.</p>
+    <div class="mrow"><button type="button" class="btn small primary" data-act="tariefSave">Opslaan</button></div></section>`}
+async function tariefSave(){const v=inEx(val('tf_uur'));
+  try{await S.db.doc('instellingen/tarieven').set({...(S.tarieven||{}),uurtarief:v,updatedAt:new Date().toISOString()});S.tarieven={...(S.tarieven||{}),uurtarief:v};toast('Uurtarief opgeslagen: '+eur2(v)+' excl. btw')}
+  catch(e){toast('Opslaan mislukt'+(e?.message?': '+e.message:''))}}
+
+/* ---- Uren per klant ---- */
+function urenVan(relId){return (S.uren||[]).filter(u=>u.relId===relId).sort((a,b)=>(b.datum||'').localeCompare(a.datum||'')||(b.createdAt||'').localeCompare(a.createdAt||''))}
+function urenSecHtml(r,ro){const t=tarief(r);
+  return `<section class="sec" id="urenSec"><div class="sec-h"><h3>Uren</h3><span class="muted num" style="font-size:13px">${t?eur2(t*btwF())+' per uur '+btwL()+(+r.uurtarief?' (klanttarief)':''):'Nog geen uurtarief ingesteld'}</span></div>
+    ${ro?'':`<div class="inline-add uren"><input class="sel" type="date" id="u_dat" value="${todayISO()}" aria-label="Datum"><input class="sel num" type="number" min="0" step="0.25" inputmode="decimal" id="u_uren" placeholder="Uren" aria-label="Aantal uren"><input class="sel w2" id="u_oms" placeholder="Wat heb je gedaan? Bijv. ontwerp homepage" aria-label="Omschrijving"><button type="button" class="btn small" data-act="addUren">Uren toevoegen</button></div>`}
+    <div id="urenBox"></div></section>`}
+function drawUren(){const box=$('#urenBox');if(!box||!S.openId)return;const r=relById(S.openId);if(!r)return;
+  const l=urenVan(r.id),open=l.filter(u=>!u.gefactureerd),klaar=l.filter(u=>u.gefactureerd);
+  const som=a=>a.reduce((s,u)=>s+(+u.uren||0),0),bedr=a=>a.reduce((s,u)=>s+(+u.uren||0)*(+u.tarief||0),0);
+  const rij=u=>`<li class="uur-rij"><span class="num">${fmtDate(u.datum)}</span><span class="uur-oms">${esc(u.omschrijving||'Werkzaamheden')}<small class="muted"> · ${esc(nameOf(u.door))}</small></span><span class="num">${nlNum(u.uren)} u</span><span class="num">${fmt2((+u.uren||0)*(+u.tarief||0))}</span>${S.canWrite&&!u.gefactureerd?`<button type="button" class="btn link small" data-urm="${u.id}" aria-label="Uren verwijderen">✕</button>`:'<span></span>'}</li>`;
+  let h='';
+  if(open.length){h+=`<div class="uur-som"><span>Nog te factureren: <b class="num">${nlNum(som(open))} uur</b> · <b class="num">${fmt2(bedr(open))}</b> <small class="muted">${btwL()}</small></span>
+      ${S.canWrite?`<span class="uur-acts">${typeof mbOn==='function'&&mbOn()?`<button type="button" class="btn small primary" data-act="urenFactuur">Factureren via Moneybird</button>`:''}<button type="button" class="btn link small" data-act="urenKlaar">Markeer als gefactureerd</button></span>`:''}</div>
+    <ul class="uur-lijst">${open.map(rij).join('')}</ul>`}
+  else h+='<p class="note">Geen open uren. Vul hierboven in hoeveel tijd je aan deze klant hebt besteed; je factureert ze later in één keer.</p>';
+  if(klaar.length)h+=`<details class="uur-klaar"><summary>Gefactureerd (${nlNum(som(klaar))} uur · ${fmt2(bedr(klaar))})</summary><ul class="uur-lijst">${klaar.slice(0,50).map(u=>rij(u).replace('</li>',`<span class="muted" style="grid-column:1/-1;font-size:12px">Gefactureerd op ${fmtDate(u.factuurOp)}${u.factuurWeb?` · <a href="${esc(u.factuurWeb)}" target="_blank" rel="noopener">bekijk</a>`:''}</span></li>`)).join('')}</ul></details>`;
+  box.innerHTML=h}
+async function addUren(){const r=relById(S.openId);if(!r)return;const u=+String(val('u_uren')).replace(',','.');
+  if(!(u>0)){$('#u_uren').focus();toast('Vul het aantal uren in');return}
+  if(u>24){toast('Meer dan 24 uur op één dag? Splits het over meerdere dagen');return}
+  const t=tarief(r);if(!t)toast('Let op: er is nog geen uurtarief ingesteld (Instellingen → Uurtarief)');
+  try{await S.db.collection('uren').add({relId:r.id,datum:val('u_dat')||todayISO(),uren:Math.round(u*100)/100,omschrijving:val('u_oms'),tarief:t,door:S.myId,gefactureerd:false,createdAt:new Date().toISOString()});
+    $('#u_uren').value='';$('#u_oms').value='';toast(`${nlNum(u)} uur toegevoegd`)}
+  catch(e){toast('Uren opslaan mislukt')}}
+async function urenRm(id){try{await S.db.doc('uren/'+id).delete()}catch(e){toast('Verwijderen mislukt')}}
+async function urenMarkeer(ids,web){const op=todayISO();for(const id of ids)await S.db.doc('uren/'+id).update({gefactureerd:true,factuurOp:op,factuurWeb:web||''}).catch(()=>{})}
+function urenFactuur(){const r=relById(S.openId);if(!r)return;const open=urenVan(r.id).filter(u=>!u.gefactureerd).sort((a,b)=>(a.datum||'').localeCompare(b.datum||''));if(!open.length)return;
+  mbFormOpen(r.id);const f=S.mbForm;if(!f)return;
+  f.een=open.map(u=>({omschrijving:`${fmtDate(u.datum)} – ${u.omschrijving||'Werkzaamheden'}`,aantal:+u.uren,prijs:+u.tarief||tarief(r)}));f.maand=[];
+  f.urenIds=open.map(u=>u.id);f.ref=`Uren ${fmtDate(open[0].datum)}${open.length>1?' t/m '+fmtDate(open[open.length-1].datum):''}`;drawMb()}
+async function urenKlaar(){const r=relById(S.openId);if(!r)return;const open=urenVan(r.id).filter(u=>!u.gefactureerd);if(!open.length)return;
+  if(!confirm(`${open.length} urenregel${open.length===1?'':'s'} markeren als gefactureerd?`))return;
+  await urenMarkeer(open.map(u=>u.id));toast('Uren gemarkeerd als gefactureerd')}
+
+/* ---- Offerte: uren × uurtarief ---- */
+function offUrenReken(){const u=+String(val('o_uren')).replace(',','.')||0,t=+String(val('o_tarief')).replace(',','.')||0;if(u&&t){const e=$('#o_oneoff');if(e)e.value=Math.round(u*t*100)/100}}
+const offUrenTxt=o=>+o.uren?`${nlNum(o.uren)} uur × ${eur2(o.tarief)}`:'';
+
+function tariefKlik(t){
+  const b=t.closest('[data-btw]');if(b&&b.closest('.btw-knop')){btwWissel(b.dataset.btw==='1');return true}
+  const rm=t.closest('[data-urm]');if(rm){urenRm(rm.dataset.urm);return true}
+  return false}
+const TARIEF_ACTS={tariefSave,addUren,urenFactuur,urenKlaar};
+
 (async()=>{
   let caps;try{caps=await bootSaas()}catch(e){console.error(e);showLogin('email','Opstarten mislukt: '+(e?.message||e))}
   if(!caps)return;
@@ -2906,8 +3006,10 @@ const ABO_ACTS={aboVernieuw:async()=>{S.aboBezig=true;render();await aboLaad(tru
   $('#meName').textContent=S.me.name;
   render();
   if(S.isAdmin&&S.aboInfo===undefined)aboLaad(false);else aboBar();
-  const got={};const need=['relaties','activiteiten','taken','offertes','auto'];
-  const keyOf={relaties:'rels',activiteiten:'acts',taken:'tasks',offertes:'offers'};
+  btwKnop();
+  const got={};const need=['relaties','activiteiten','taken','offertes','uren','auto'];
+  db.doc('instellingen/tarieven').onSnapshot(s=>{S.tarieven=s.exists?s.data():{};if(S.ready&&S.tab==='instellingen')render()},()=>{S.tarieven={}});
+  const keyOf={relaties:'rels',activiteiten:'acts',taken:'tasks',offertes:'offers',uren:'uren'};
   const done=()=>{if(need.every(n=>got[n])){S.ready=true;render();resolveNames();runAutomations();
     if(!$('#drawer').hidden&&!S.isNew){if(!relById(S.openId))closeDrawer();else drawSubs()}
     if(S.send){const fresh=S.offers.find(x=>x.id===S.send.o.id);if(fresh)S.send.o=fresh}}};
